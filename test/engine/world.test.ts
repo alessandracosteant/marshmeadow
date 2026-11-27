@@ -91,6 +91,17 @@ describe("scene", () => {
     expect(b.grid).not.toEqual(a.grid); // facing left: mirrored frame
   });
 
+  it("interpolates pet positions between physics steps", () => {
+    const w = world();
+    const p = w.pets[0]!;
+    p.prevX = 30;
+    p.x = 32;
+    const at = (alpha: number): number => buildScene(w, "day", alpha).find((i) => i.petId === "a")!.x + SPRITE / 2;
+    expect(at(0)).toBe(30);
+    expect(at(0.5)).toBe(31);
+    expect(at(1)).toBe(32);
+  });
+
   it("draws flyers above ground pets and particles last", () => {
     const w = world();
     w.pets[0]!.poke(w);

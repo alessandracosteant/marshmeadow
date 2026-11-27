@@ -1,0 +1,83 @@
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+body {
+  position: relative;
+  background: var(--vscode-sideBar-background);
+}
+
+#stage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+#stage.pointing {
+  cursor: pointer;
+}
+
+.bubble {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  padding: 2px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--vscode-editorHoverWidget-border, transparent);
+  background: var(--vscode-editorHoverWidget-background);
+  color: var(--vscode-editorHoverWidget-foreground);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: pop 0.15s ease-out;
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: translate(-50%, -80%); }
+}
+
+.empty {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  padding: 0 16px;
+  text-align: center;
+  color: var(--vscode-descriptionForeground);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* High contrast: both HC themes have .vscode-high-contrast; the light one adds
+   .vscode-high-contrast-light. The two-class selector (0,2,0) beats the
+   one-class selector (0,1,0) by specificity, whatever the rule order. */
+.vscode-high-contrast.vscode-high-contrast-light .bubble {
+  border: 2px solid var(--vscode-contrastBorder, #0f4a85);
+}
+
+.vscode-high-contrast .bubble {
+  border: 2px solid var(--vscode-contrastActiveBorder, #f38518);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble { animation: none; }
+}
+
+.vscode-reduce-motion .bubble {
+  animation: none;
+}

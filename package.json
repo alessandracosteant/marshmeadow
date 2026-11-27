@@ -11,12 +11,183 @@
     "node": ">=26"
   },
   "type": "module",
+  "main": "./dist/extension.cjs",
+  "browser": "./dist/web/extension.js",
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "pets",
+    "pixel art",
+    "pastel",
+    "cute",
+    "companion"
+  ],
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "marshmeadow.start",
+        "title": "Start",
+        "category": "Marshmeadow",
+        "icon": "$(heart)"
+      },
+      {
+        "command": "marshmeadow.spawnPet",
+        "title": "Spawn Pet",
+        "category": "Marshmeadow",
+        "icon": "$(add)"
+      },
+      {
+        "command": "marshmeadow.removePet",
+        "title": "Remove Pet",
+        "category": "Marshmeadow",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "marshmeadow.removeAllPets",
+        "title": "Remove All Pets",
+        "category": "Marshmeadow"
+      },
+      {
+        "command": "marshmeadow.throwStar",
+        "title": "Throw Star",
+        "category": "Marshmeadow",
+        "icon": "$(star-full)"
+      },
+      {
+        "command": "marshmeadow.rollCall",
+        "title": "Roll Call",
+        "category": "Marshmeadow"
+      },
+      {
+        "command": "marshmeadow.exportPets",
+        "title": "Export Pets",
+        "category": "Marshmeadow"
+      },
+      {
+        "command": "marshmeadow.importPets",
+        "title": "Import Pets",
+        "category": "Marshmeadow"
+      },
+      {
+        "command": "marshmeadow.changeEnvironment",
+        "title": "Change Environment",
+        "category": "Marshmeadow"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "marshmeadow.spawnPet",
+          "when": "view == marshmeadow.explorerView || view == marshmeadow.panelView",
+          "group": "navigation@1"
+        },
+        {
+          "command": "marshmeadow.throwStar",
+          "when": "view == marshmeadow.explorerView || view == marshmeadow.panelView",
+          "group": "navigation@2"
+        },
+        {
+          "command": "marshmeadow.removePet",
+          "when": "view == marshmeadow.explorerView || view == marshmeadow.panelView",
+          "group": "navigation@3"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "panel": [
+        {
+          "id": "marshmeadow-panel",
+          "title": "Marshmeadow",
+          "icon": "media/view-icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "explorer": [
+        {
+          "type": "webview",
+          "id": "marshmeadow.explorerView",
+          "name": "Marshmeadow",
+          "icon": "media/view-icon.svg",
+          "when": "config.marshmeadow.position == 'explorer'"
+        }
+      ],
+      "marshmeadow-panel": [
+        {
+          "type": "webview",
+          "id": "marshmeadow.panelView",
+          "name": "Marshmeadow",
+          "icon": "media/view-icon.svg",
+          "when": "config.marshmeadow.position == 'panel'"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Marshmeadow Pets",
+      "properties": {
+        "marshmeadow.environment": {
+          "type": "string",
+          "enum": [
+            "auto",
+            "strawberry-meadow"
+          ],
+          "enumDescriptions": [
+            "Follow the colour theme (day for light themes, night for dark ones)",
+            "Strawberry meadow"
+          ],
+          "default": "auto",
+          "description": "Where your pets live. Day or night follows the colour theme."
+        },
+        "marshmeadow.petSize": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large"
+          ],
+          "default": "medium",
+          "description": "How big the pets are drawn."
+        },
+        "marshmeadow.position": {
+          "type": "string",
+          "enum": [
+            "explorer",
+            "panel"
+          ],
+          "default": "explorer",
+          "description": "Show the pets in the Explorer or in the Panel."
+        },
+        "marshmeadow.particles": {
+          "type": "string",
+          "enum": [
+            "full",
+            "reduced",
+            "off"
+          ],
+          "default": "full",
+          "description": "Hearts, sparkles and trails. Reduced motion settings also reduce them."
+        },
+        "marshmeadow.maxPets": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 30,
+          "default": 10,
+          "description": "The most pets you can have at once."
+        }
+      }
+    }
+  },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc -p .",
+    "typecheck": "tsc -p . && tsc -p src/webview && tsc -p src/extension",
     "behavior-report": "node scripts/behavior-report.ts",
     "sprites:preview": "node scripts/sprites-preview.ts",
-    "demo:gif": "node scripts/demo-gif.ts"
+    "demo:gif": "node scripts/demo-gif.ts",
+    "build": "node scripts/build.ts",
+    "package": "node scripts/build.ts --production && vsce package --no-dependencies --skip-license --allow-missing-repository",
+    "vscode:prepublish": "node scripts/build.ts --production"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

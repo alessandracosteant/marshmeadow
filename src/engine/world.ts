@@ -36,6 +36,9 @@ export class PetActor {
   x: number;
   facing: 1 | -1;
   altitude = 0;
+  /** State at the start of the last step, for render interpolation. */
+  prevX: number;
+  prevLift = 0;
   hopT = -1;
   animTime = 0;
   /** Sprite animation currently shown. */
@@ -54,6 +57,7 @@ export class PetActor {
     this.machine = new BehaviorMachine(ponyBehavior(spec.variant as PonyVariant), this.rng);
     this.winged = spec.variant === "winged";
     this.x = x;
+    this.prevX = x;
     this.facing = facing;
     this.lastState = this.machine.state;
     this.hover = { y0: 0, amplitude: 1.5, frequency: 0.5, phase: randomPhase(this.rng) };
@@ -70,7 +74,14 @@ export class PetActor {
     return { x: this.x, y: world.groundY - SPRITE / 2 - this.altitude - this.hopOffset };
   }
 
+  /** Altitude plus hop: how far the sprite floats above the ground. */
+  get lift(): number {
+    return this.altitude + this.hopOffset;
+  }
+
   step(world: World, dt: number): void {
+    this.prevX = this.x;
+    this.prevLift = this.lift;
     const m = this.machine;
     m.step(dt);
     if (m.state === "chase" && !world.star) m.endEvent();
@@ -205,6 +216,7 @@ export class World {
   particles: ParticleMode = "full";
   time = 0;
   star: Star | null = null;
+  starPrev = { x: 0, y: 0 };
   starParams: StarParams;
   readonly fx = new ParticlePool(64);
   readonly rng: Rng;
@@ -255,6 +267,7 @@ export class World {
   step(dt: number): void {
     this.time += dt;
     if (this.star) {
+      this.starPrev = { ...this.star.pos };
       stepStar(this.star, this.starParams, dt);
       if (this.star.resting) {
         this.starRest += dt;
@@ -271,6 +284,7 @@ export class World {
     const y = Math.max(STAR_RADIUS, this.groundY - SPRITE - 10);
     const vx = (fromLeft ? 1 : -1) * this.rng.range(50, 90) * Math.min(1, this.width / 160);
     this.star = { pos: { x, y }, vel: { x: vx, y: -this.rng.range(70, 110) }, resting: false };
+    this.starPrev = { x, y };
     this.starRest = 0;
     for (const p of this.pets) p.machine.trigger("chaseStar");
   }

@@ -48,7 +48,10 @@ export function frameIndex(fps: number, frames: number, loop: boolean, t: number
   return loop ? i % frames : Math.min(i, frames - 1);
 }
 
-export function petItem(pet: PetActor, world: World, theme: ThemeKind): DrawItem {
+const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
+
+/** `alpha` interpolates between the previous and the current physics step. */
+export function petItem(pet: PetActor, world: World, theme: ThemeKind, alpha = 1): DrawItem {
   const anim = pet.def.animations[pet.anim] ?? pet.def.animations["idle"];
   if (!anim) throw new Error(`${pet.def.id} has no idle animation`);
   const i = frameIndex(anim.fps, anim.frames.length, anim.loop, pet.animTime);
@@ -65,19 +68,21 @@ export function petItem(pet: PetActor, world: World, theme: ThemeKind): DrawItem
     key: `${gridKey}/${pet.spec.palette}/${style}`,
     grid,
     palette: petPalette(pet.spec.palette, style),
-    x: pet.x - SPRITE / 2,
-    y: world.groundY - SPRITE - pet.altitude - pet.hopOffset,
+    x: lerp(pet.prevX, pet.x, alpha) - SPRITE / 2,
+    y: world.groundY - SPRITE - lerp(pet.prevLift, pet.lift, alpha),
     alpha: 1,
     petId: pet.spec.id,
   };
 }
 
-export function buildScene(world: World, theme: ThemeKind): DrawItem[] {
+export function buildScene(world: World, theme: ThemeKind, alpha = 1): DrawItem[] {
   // Ground pets first, flyers on top; then the star; particles last.
   const pets = [...world.pets].sort((a, b) => a.altitude - b.altitude);
-  const items = pets.map((p) => petItem(p, world, theme));
+  const items = pets.map((p) => petItem(p, world, theme, alpha));
   if (world.star) {
-    items.push({ key: "star", grid: STAR_GRID, palette: STAR_PALETTE, x: world.star.pos.x - 3, y: world.star.pos.y - 3, alpha: 1 });
+    const x = lerp(world.starPrev.x, world.star.pos.x, alpha);
+    const y = lerp(world.starPrev.y, world.star.pos.y, alpha);
+    items.push({ key: "star", grid: STAR_GRID, palette: STAR_PALETTE, x: x - 3, y: y - 3, alpha: 1 });
   }
   for (const p of world.fx.items) {
     if (!p.alive) continue;
