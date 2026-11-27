@@ -3,8 +3,12 @@
     "target": "es2023",
     "module": "nodenext",
     "moduleResolution": "nodenext",
-    "lib": ["es2023"],
-    "types": ["node"],
+    "lib": [
+      "es2023"
+    ],
+    "types": [
+      "node"
+    ],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
@@ -16,6 +20,14 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["src", "scripts", "test"],
-  "exclude": ["src/webview", "src/extension"]
+  "include": [
+    "src",
+    "scripts",
+    "test"
+  ],
+  "exclude": [
+    "src/webview",
+    "src/extension",
+    "test/integration"
+  ]
 }

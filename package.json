@@ -236,7 +236,7 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc -p . && tsc -p src/webview && tsc -p src/extension",
+    "typecheck": "tsc -p . && tsc -p src/webview && tsc -p src/extension && tsc -p test/integration",
     "behavior-report": "node scripts/behavior-report.ts",
     "sprites:preview": "node scripts/sprites-preview.ts",
     "demo:gif": "node scripts/demo-gif.ts",
@@ -247,7 +247,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "sprites:validate": "node scripts/sprites-validate.ts"
+    "sprites:validate": "node scripts/sprites-validate.ts",
+    "test:integration": "node scripts/build.ts && esbuild test/integration/extension.test.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --outfile=out/integration/extension.test.cjs --log-level=warning && vscode-test"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
