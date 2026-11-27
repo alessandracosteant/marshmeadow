@@ -3,7 +3,7 @@
  * (requestAnimationFrame + fixed timestep), capped at 30 FPS, paused while
  * hidden. The extension host only sends pets, settings and commands.
  */
-import { renderMeadow } from "../engine/env/meadow.ts";
+import { renderEnvironment, resolveEnvironment } from "../engine/env/index.ts";
 import { FixedTimestep } from "../engine/physics/timestep.ts";
 import { type DrawItem, type ThemeKind, buildScene, deviceScale, hitTest } from "../engine/scene.ts";
 import { rasterize } from "../engine/sprite/raster.ts";
@@ -136,7 +136,7 @@ function sprite(item: DrawItem): HTMLCanvasElement {
 
 function draw(alpha: number): void {
   ctx.imageSmoothingEnabled = false;
-  if (!background) background = toCanvas(renderMeadow(world.width, world.height, world.groundY, theme, 7));
+  if (!background) background = toCanvas(renderEnvironment(resolveEnvironment(settings.environment), world.width, world.height, world.groundY, theme, 7));
   ctx.drawImage(background, 0, 0, world.width * k, world.height * k);
   items = buildScene(world, theme, alpha);
   for (const it of items) {

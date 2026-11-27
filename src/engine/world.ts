@@ -9,11 +9,11 @@ import { type Hover, hoverY, randomPhase } from "./physics/flight.ts";
 import { ParticlePool } from "./physics/particles.ts";
 import { DEFAULT_STAR, type Star, type StarParams, predictStar, stepStar } from "./physics/star.ts";
 import { type Agent, arrive, integrate, interceptTime, sampledTrajectory } from "./physics/steering.ts";
-import { type PonyVariant, ponyBehavior, ponySprite } from "./pets/pony.ts";
+import { speciesDef } from "./pets/registry.ts";
 import { createRng, type Rng } from "./rng.ts";
 import type { SpriteDef } from "./sprite/types.ts";
 
-export interface PetSpec { id: string; name: string; species: "pony"; variant: string; palette: string; seed: number }
+export interface PetSpec { id: string; name: string; species: string; variant: string; palette: string; seed: number }
 export type ParticleMode = "full" | "reduced" | "off";
 
 export const SPRITE = 24;
@@ -33,6 +33,7 @@ export class PetActor {
   readonly machine: BehaviorMachine;
   readonly rng: Rng;
   readonly winged: boolean;
+  readonly sparkles: boolean;
   x: number;
   facing: 1 | -1;
   altitude = 0;
@@ -53,9 +54,12 @@ export class PetActor {
   constructor(spec: PetSpec, x: number, facing: 1 | -1) {
     this.spec = spec;
     this.rng = createRng(spec.seed);
-    this.def = ponySprite(spec.variant as PonyVariant);
-    this.machine = new BehaviorMachine(ponyBehavior(spec.variant as PonyVariant), this.rng);
-    this.winged = spec.variant === "winged";
+    const species = speciesDef(spec.species);
+    if (!species) throw new Error(`Unknown species "${spec.species}"`);
+    this.def = species.sprite(spec.variant);
+    this.machine = new BehaviorMachine(species.behavior(spec.variant), this.rng);
+    this.winged = species.winged(spec.variant);
+    this.sparkles = species.sparkles(spec.variant);
     this.x = x;
     this.prevX = x;
     this.facing = facing;
@@ -112,7 +116,7 @@ export class PetActor {
         targetAlt = this.chase(world, dt);
         break;
       case "happy":
-        this.emitEvery(world, dt, 0.35, this.spec.variant === "horned" ? FX.sparkle : FX.heart);
+        this.emitEvery(world, dt, 0.35, this.sparkles ? FX.sparkle : FX.heart);
         break;
       case "sleep":
         this.emitEvery(world, dt, 1.6, FX.zzz);
@@ -248,7 +252,7 @@ export class World {
     const old = new Map(this.pets.map((p) => [p.spec.id, p]));
     this.pets = specs.map((s) => {
       const existing = old.get(s.id);
-      if (existing && existing.spec.variant === s.variant) {
+      if (existing && existing.spec.species === s.species && existing.spec.variant === s.variant) {
         if (existing.spec.name !== s.name || existing.spec.palette !== s.palette) {
           Object.assign(existing.spec, { name: s.name, palette: s.palette });
         }
@@ -295,7 +299,7 @@ export class World {
     this.star = null;
     for (const p of this.pets) if (p.machine.state === "chase") p.machine.endEvent();
     by.machine.trigger("celebrate");
-    this.burst(at, by.spec.variant === "horned" ? FX.sparkle : FX.heart, 4);
+    this.burst(at, by.sparkles ? FX.sparkle : FX.heart, 4);
   }
 
   emit(kind: FxKind, x: number, y: number): void {

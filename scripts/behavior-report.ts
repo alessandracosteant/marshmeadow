@@ -5,7 +5,7 @@
  * Exits with code 1 when any check fails.
  */
 import { isIrreducible, meanDwell, period, simulate, stationary, timeShare, validateModel } from "../src/engine/behavior.ts";
-import { PONY_VARIANTS, ponyBehavior } from "../src/engine/pets/pony.ts";
+import { SPECIES_DEFS } from "../src/engine/pets/registry.ts";
 import { createRng } from "../src/engine/rng.ts";
 
 const SECONDS = 2_000_000;
@@ -13,9 +13,10 @@ const SEED = 2026;
 const pct = (x: number): string => `${(x * 100).toFixed(2).padStart(6)}%`;
 let failed = false;
 
-for (const variant of PONY_VARIANTS) {
-  const m = ponyBehavior(variant);
-  console.log(`\npony/${variant}`);
+for (const [species, def] of Object.entries(SPECIES_DEFS))
+for (const variant of def.variants) {
+  const m = def.behavior(variant);
+  console.log(`\n${species}/${variant}`);
   const errors = validateModel(m);
   const irreducible = isIrreducible(m.P);
   const per = period(m.P);

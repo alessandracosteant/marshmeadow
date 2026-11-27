@@ -4,7 +4,8 @@
  */
 import { FX_GRIDS, FX_PALETTES, STAR_GRID, STAR_PALETTE, type FxKind } from "./fx.ts";
 import { particleAlpha } from "./physics/particles.ts";
-import { PONY_PALETTES, type OutlineStyle, type PonyPaletteName, seedPalette } from "./pets/palettes.ts";
+import { type OutlineStyle, seedPalette } from "./pets/palettes.ts";
+import { SPECIES_DEFS, speciesDef } from "./pets/registry.ts";
 import { compose, flip } from "./sprite/compose.ts";
 import type { Palette } from "./sprite/raster.ts";
 import type { Grid } from "./sprite/types.ts";
@@ -41,11 +42,11 @@ export function outlineStyle(theme: ThemeKind): OutlineStyle {
   return theme === "hc-dark" || theme === "hc-light" ? "ink" : "soft";
 }
 
-function petPalette(name: string, style: OutlineStyle): Palette {
-  const key = `${name}/${style}`;
+function petPalette(species: string, name: string, style: OutlineStyle): Palette {
+  const key = `${species}/${name}/${style}`;
   let p = paletteCache.get(key);
   if (!p) {
-    p = seedPalette(PONY_PALETTES[name as PonyPaletteName] ?? PONY_PALETTES.strawberry, style);
+    p = seedPalette(speciesDef(species)?.palettes[name] ?? SPECIES_DEFS.pony.palettes.strawberry, style);
     paletteCache.set(key, p);
   }
   return p;
@@ -76,7 +77,7 @@ export function petItem(pet: PetActor, world: World, theme: ThemeKind, alpha = 1
   return {
     key: `${gridKey}/${pet.spec.palette}/${style}`,
     grid,
-    palette: petPalette(pet.spec.palette, style),
+    palette: petPalette(pet.spec.species, pet.spec.palette, style),
     x: lerp(pet.prevX, pet.x, alpha) - SPRITE / 2,
     y: world.groundY - SPRITE - lerp(pet.prevLift, pet.lift, alpha),
     alpha: 1,

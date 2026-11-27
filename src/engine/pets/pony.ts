@@ -191,7 +191,7 @@ export function ponySprite(variant: PonyVariant): SpriteDef {
   };
 }
 
-const PONY_EVENTS: BehaviorModel["events"] = {
+export const PONY_EVENTS: BehaviorModel["events"] = {
   // A thrown star beats everything; petting beats work reactions.
   chaseStar: { state: "chase", priority: 3, duration: 6 },
   petted: { state: "hop", priority: 2, duration: 0.5 },

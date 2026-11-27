@@ -131,11 +131,13 @@
           "type": "string",
           "enum": [
             "auto",
+            "sugar-castle",
             "strawberry-meadow"
           ],
           "enumDescriptions": [
-            "Follow the colour theme (day for light themes, night for dark ones)",
-            "Strawberry meadow"
+            "The default world (sugar-castle for now)",
+            "A pink sugar kingdom with a rainbow, a candy castle and frosting hills",
+            "A strawberry meadow with mint hills"
           ],
           "default": "auto",
           "description": "Where your pets live. Day or night follows the colour theme."

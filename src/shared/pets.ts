@@ -1,10 +1,9 @@
 /** Pet records, the export schema and random names. Shared by host and webview. */
-import { PONY_PALETTES } from "../engine/pets/palettes.ts";
-import { PONY_VARIANTS } from "../engine/pets/pony.ts";
+import { SPECIES_DEFS, type SpeciesId, speciesDef } from "../engine/pets/registry.ts";
 import { createRng, type Rng } from "../engine/rng.ts";
 
-export const SPECIES = { pony: { variants: PONY_VARIANTS, palettes: Object.keys(PONY_PALETTES) } } as const;
-export type Species = keyof typeof SPECIES;
+export const SPECIES = SPECIES_DEFS;
+export type Species = SpeciesId;
 
 export interface PetRecord {
   id: string;
@@ -25,12 +24,12 @@ export function parsePet(x: unknown): PetRecord | null {
   const { id, name, species, variant, palette, seed } = x;
   if (typeof id !== "string" || !/^[a-z0-9-]{1,40}$/.test(id)) return null;
   if (typeof name !== "string" || name.trim().length === 0 || name.length > NAME_MAX) return null;
-  if (species !== "pony") return null;
-  const spec = SPECIES[species];
-  if (typeof variant !== "string" || !(spec.variants as readonly string[]).includes(variant)) return null;
-  if (typeof palette !== "string" || !spec.palettes.includes(palette)) return null;
+  const spec = typeof species === "string" ? speciesDef(species) : undefined;
+  if (!spec) return null;
+  if (typeof variant !== "string" || !spec.variants.includes(variant)) return null;
+  if (typeof palette !== "string" || !Object.hasOwn(spec.palettes, palette)) return null;
   if (typeof seed !== "number" || !Number.isInteger(seed)) return null;
-  return { id, name: name.trim(), species, variant, palette, seed: seed | 0 };
+  return { id, name: name.trim(), species: species as Species, variant, palette, seed: seed | 0 };
 }
 
 // --- export / import ---------------------------------------------------

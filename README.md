@@ -1,6 +1,6 @@
 # Marshmeadow Pets
 
-Original pastel pixel pets that live in your editor. They trot, hop, fly, nap and chase the stars you throw.
+Original pastel pixel pets that live in your editor: ponies and mochi kittens that trot, hop, fly, nap and chase the stars you throw.
 
 > Work in progress: this is the first preview. A fuller README, screenshots and docs arrive with the first release.
 
@@ -13,7 +13,7 @@ Original pastel pixel pets that live in your editor. They trot, hop, fly, nap an
 ## Settings
 | Setting | Values | Default |
 |---|---|---|
-| `marshmeadow.environment` | `auto`, `strawberry-meadow` | `auto` |
+| `marshmeadow.environment` | `auto`, `sugar-castle`, `strawberry-meadow` | `auto` |
 | `marshmeadow.petSize` | `small`, `medium`, `large` | `medium` |
 | `marshmeadow.position` | `explorer`, `panel` | `explorer` |
 | `marshmeadow.particles` | `full`, `reduced`, `off` | `full` |

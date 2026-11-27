@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ENVIRONMENT_IDS, renderEnvironment, resolveEnvironment } from "../../src/engine/env/index.ts";
 import { renderMeadow } from "../../src/engine/env/meadow.ts";
 import { renderSoftware } from "../../src/engine/render/soft.ts";
 import { buildScene, deviceScale, frameIndex, hitTest } from "../../src/engine/scene.ts";
@@ -8,11 +9,12 @@ const specs: PetSpec[] = [
   { id: "a", name: "Mochi", species: "pony", variant: "trotter", palette: "strawberry", seed: 1 },
   { id: "b", name: "Luna", species: "pony", variant: "winged", palette: "mint", seed: 2 },
   { id: "c", name: "Pifi", species: "pony", variant: "horned", palette: "lemon", seed: 3 },
+  { id: "k", name: "Saku", species: "kawaii", variant: "mochi", palette: "sakura", seed: 4 },
 ];
 
 const world = (): World => {
   const w = new World(160, 60, 5);
-  w.sync(specs, { a: { x: 30, facing: 1 }, b: { x: 80, facing: -1 }, c: { x: 130, facing: 1 } });
+  w.sync(specs, { a: { x: 30, facing: 1 }, b: { x: 80, facing: -1 }, c: { x: 130, facing: 1 }, k: { x: 100, facing: -1 } });
   return w;
 };
 
@@ -51,7 +53,7 @@ describe("world", () => {
     w.sync([specs[1]!]);
     expect(w.pets).toEqual([luna]);
     w.sync([...specs, { ...specs[0]!, id: "d" }]);
-    expect(w.pets).toHaveLength(4);
+    expect(w.pets).toHaveLength(5);
     expect(w.pets[1]).toBe(luna);
   });
 
@@ -117,7 +119,7 @@ describe("scene", () => {
     w.pets[0]!.poke(w);
     w.pets[1]!.altitude = 10;
     const items = buildScene(w, "day");
-    expect(items.findIndex((i) => i.petId === "b")).toBe(2);
+    expect(items.findIndex((i) => i.petId === "b")).toBe(w.pets.length - 1);
     expect(items.at(-1)?.key.startsWith("fx")).toBe(true);
   });
 });
@@ -130,8 +132,20 @@ describe("meadow and software renderer", () => {
     expect(renderMeadow(100, 50, 46, "night", 3).data).not.toEqual(day.data);
   });
 
-  it("uses only two colours in high contrast", () => {
-    const hc = renderMeadow(40, 20, 16, "hc-dark");
+  it.each(ENVIRONMENT_IDS)("%s: deterministic, opaque, and different by day and night", (id) => {
+    const day = renderEnvironment(id, 120, 60, 56, "day", 3);
+    expect(renderEnvironment(id, 120, 60, 56, "day", 3).data).toEqual(day.data);
+    expect(day.data.every((v, i) => i % 4 !== 3 || v === 255)).toBe(true);
+    expect(renderEnvironment(id, 120, 60, 56, "night", 3).data).not.toEqual(day.data);
+  });
+
+  it("resolves auto and unknown names to the default world", () => {
+    expect(resolveEnvironment("auto")).toBe("sugar-castle");
+    expect(resolveEnvironment("strawberry-meadow")).toBe("strawberry-meadow");
+  });
+
+  it.each(ENVIRONMENT_IDS)("%s uses only two colours in high contrast", (id) => {
+    const hc = renderEnvironment(id, 40, 20, 16, "hc-dark");
     const colours = new Set<number>();
     for (let i = 0; i < hc.data.length; i += 4) colours.add((hc.data[i]! << 16) | (hc.data[i + 1]! << 8) | hc.data[i + 2]!);
     expect(colours).toEqual(new Set([0x000000, 0xffffff]));

@@ -137,4 +137,14 @@ describe("commands", () => {
     await run("changeEnvironment");
     expect(view.posted.at(-1)).toEqual({ type: "settings", settings: expect.objectContaining({ environment: "strawberry-meadow" }) });
   });
+
+  it("can spawn a mochi kitten in the white (vanilla) colours", async () => {
+    boot();
+    await tick();
+    const view = ready();
+    fake.answers.push("Kawaii friend", "mochi", "vanilla", "Vani");
+    await run("spawnPet");
+    const last = view.posted.at(-1) as { pets: unknown[] };
+    expect(last.pets.at(-1)).toMatchObject({ species: "kawaii", variant: "mochi", palette: "vanilla", name: "Vani" });
+  });
 });

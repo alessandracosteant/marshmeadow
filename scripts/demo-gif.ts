@@ -4,7 +4,7 @@
  * is clicked at 6 s. Output: preview/demo-{day,night}.gif (gitignored).
  */
 import { mkdirSync, writeFileSync } from "node:fs";
-import { renderMeadow } from "../src/engine/env/meadow.ts";
+import { renderEnvironment } from "../src/engine/env/index.ts";
 import { renderSoftware } from "../src/engine/render/soft.ts";
 import { type ThemeKind, buildScene } from "../src/engine/scene.ts";
 import { World } from "../src/engine/world.ts";
@@ -16,16 +16,18 @@ const SCALE = 3;
 
 mkdirSync("preview", { recursive: true });
 for (const theme of ["day", "night"] as ThemeKind[]) {
-  const world = new World(160, 60, 11);
+  const world = new World(180, 64, 11);
   world.sync(
     [
       { id: "a", name: "Mochi", species: "pony", variant: "trotter", palette: "strawberry", seed: 21 },
       { id: "b", name: "Luna", species: "pony", variant: "winged", palette: "mint", seed: 22 },
       { id: "c", name: "Pifi", species: "pony", variant: "horned", palette: "lemon", seed: 23 },
+      { id: "d", name: "Vani", species: "kawaii", variant: "mochi", palette: "vanilla", seed: 24 },
+      { id: "e", name: "Saku", species: "kawaii", variant: "mochi", palette: "sakura", seed: 25 },
     ],
-    { a: { x: 28, facing: 1 }, b: { x: 84, facing: -1 }, c: { x: 132, facing: -1 } },
+    { a: { x: 20, facing: 1 }, b: { x: 60, facing: -1 }, c: { x: 140, facing: -1 }, d: { x: 95, facing: 1 }, e: { x: 118, facing: -1 } },
   );
-  const bg = renderMeadow(world.width, world.height, world.groundY, theme, 7);
+  const bg = renderEnvironment("sugar-castle", world.width, world.height, world.groundY, theme, 7);
   const frames: GifFrame[] = [];
   const stepsPerFrame = 60 / FPS;
   for (let f = 0; f < SECONDS * FPS; f++) {

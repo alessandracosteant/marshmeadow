@@ -1,17 +1,10 @@
 import * as vscode from "vscode";
-import { PONY_PALETTES } from "../engine/pets/palettes.ts";
 import { createRng } from "../engine/rng.ts";
 import { NAME_MAX, type PetRecord, SPECIES, type Species, freshSeed, makePet, mergePets, parsePetExport, randomName, serializePets } from "../shared/pets.ts";
 import { ENVIRONMENTS, clampMaxPets } from "../shared/settings.ts";
 import type { PetStore } from "./store.ts";
 import { type PetViews, activeViewId } from "./views.ts";
 
-const VARIANT_INFO: Record<string, string> = {
-  trotter: "Trots and hops",
-  winged: "Flies and leaves a trail of little stars",
-  horned: "Sparkles when happy",
-};
-const SPECIES_INFO: Record<Species, string> = { pony: "Pastel pony" };
 
 const maxPets = (): number => clampMaxPets(vscode.workspace.getConfiguration("marshmeadow").get("maxPets"));
 const describe = (p: PetRecord): string => `${p.variant} · ${p.palette}`;
@@ -31,17 +24,17 @@ export function registerCommands(context: vscode.ExtensionContext, store: PetSto
       return;
     }
     const species = await vscode.window.showQuickPick(
-      (Object.keys(SPECIES) as Species[]).map((s) => ({ label: SPECIES_INFO[s], id: s })),
+      (Object.keys(SPECIES) as Species[]).map((s) => ({ label: SPECIES[s].label, id: s })),
       { title: "Add a pet (1/4): species" },
     );
     if (!species) return;
     const variant = await vscode.window.showQuickPick(
-      SPECIES[species.id].variants.map((v) => ({ label: v, description: VARIANT_INFO[v] ?? "" })),
+      SPECIES[species.id].variants.map((v) => ({ label: v, description: (SPECIES[species.id].variantInfo as Record<string, string>)[v] ?? "" })),
       { title: "Add a pet (2/4): variant" },
     );
     if (!variant) return;
     const palette = await vscode.window.showQuickPick(
-      Object.keys(PONY_PALETTES).map((p) => ({ label: p })),
+      Object.keys(SPECIES[species.id].palettes).map((p) => ({ label: p })),
       { title: "Add a pet (3/4): colours" },
     );
     if (!palette) return;
@@ -114,7 +107,7 @@ export function registerCommands(context: vscode.ExtensionContext, store: PetSto
 
   reg("changeEnvironment", async () => {
     const pick = await vscode.window.showQuickPick(
-      ENVIRONMENTS.map((e) => ({ label: e, description: e === "auto" ? "Follow the colour theme" : "" })),
+      ENVIRONMENTS.map((e) => ({ label: e, description: e === "auto" ? "The default world (sugar-castle for now)" : "" })),
       { title: "Environment" },
     );
     if (pick) await vscode.workspace.getConfiguration("marshmeadow").update("environment", pick.label, vscode.ConfigurationTarget.Global);

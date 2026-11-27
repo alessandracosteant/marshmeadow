@@ -18,6 +18,9 @@ describe("pet records", () => {
     expect(parsePet(pet({ name: "x".repeat(25) }))).toBeNull();
     expect(parsePet(pet({ id: "../etc" }))).toBeNull();
     expect(parsePet({ ...pet(), species: "dragon" })).toBeNull();
+    expect(parsePet(pet({ species: "kawaii", variant: "mochi", palette: "vanilla" }))).not.toBeNull();
+    expect(parsePet(pet({ species: "kawaii", variant: "mochi", palette: "mint" }))).toBeNull();
+    expect(parsePet(pet({ palette: "toString" }))).toBeNull();
     expect(parsePet("pony")).toBeNull();
   });
 
