@@ -42,6 +42,13 @@ describe("derived frames", () => {
     expect(blink(["ewo", "ebo"])).toEqual(["boo", "obo"]);
   });
 
+  it("blink leaves parts without eyes alone (glints on manes and wings survive)", () => {
+    const def = { ...tiny, parts: { ...tiny.parts, body: ["owwo", "oBBo"] } };
+    const f = compose(def, { blink: true });
+    expect(f.grid[20]?.slice(2, 6)).toBe("owwo");
+    expect(f.grid[19]?.slice(5, 8)).toBe("ooo");
+  });
+
   it("flip mirrors pixels and anchors with x' = w - 1 - x", () => {
     const f = flip(compose(tiny), 24);
     expect(f.grid[20]).toBe("................ooobbo..");

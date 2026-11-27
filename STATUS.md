@@ -5,15 +5,15 @@ _Last updated: 2026-11-27_
 | Phase | State |
 |---|---|
 | 0: Research | ✅ approved 2026-11-27 ([report](docs/phase-0-report.md)) |
-| 1: Engine (pure TS, TDD) | 🛑 Checkpoint 1: waiting for the style choice |
-| 2: Extension MVP | ⏳ |
+| 1: Engine (pure TS, TDD) | ✅ approved 2026-11-27, style `soft` |
+| 2: Extension MVP | ⏭️ next, not started |
 | 3: Content and magic | ⏳ |
 | 4: Quality and release | ⏳ |
 
 ## Done (Phase 1)
 - `src/engine/`: `rng` (mulberry32), `color` (OKLCH, gamut, ramps, night, WCAG), `sprite/` (format, compose, blink/bob/legs/flip, validator, raster), `behavior` (semi-Markov), `physics/` (timestep, flight, star, steering, intercept, particles), `rainbow`.
 - Pony `trotter`/`winged`/`horned`, 6 palettes, 24×24, states idle/walk/sit/sleep/hop/happy (+fly).
-- `npm test` (101 tests), `npm run behavior-report`, `npm run sprites:preview`, PNG encoder in `src/tools/png.ts`.
+- `npm test` (102 tests), `npm run behavior-report`, `npm run sprites:preview`, PNG encoder in `src/tools/png.ts`.
 - [docs/math.md](docs/math.md), [LEARNING.md](LEARNING.md) (Phase 1 concepts).
 
 ## Decisions
@@ -21,9 +21,10 @@ _Last updated: 2026-11-27_
 - Steering uses a reaction time τ = 0.1 s (no overshoot when τ ≤ R/(4·v_max)).
 - Rainbow C = 0.07: the weakest hue (blue) limits the constant chroma.
 
-## Next
-- Pick a style direction: `soft` (outline coloured from the mane) or `ink` (one dark plum outline).
-- Then Phase 2 (the extension MVP).
+- Post-checkpoint polish: 2×3 eyes, 2 px cheeks, accent-coloured hooves, mane glints, warm outline for `peach`; blink now only touches parts with eyes.
+
+## Next: Phase 2
+Start with the host/webview skeleton (two esbuild bundles, message union), then render the pony from `src/engine/` on a canvas.
 
 ## Open items
 - Commits `c0cf67a` and `ce234ae` contain `Co-Authored-By`: rewriting them needs the user's ok before any push.

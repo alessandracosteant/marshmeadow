@@ -18,8 +18,8 @@ const parts: Record<string, Grid> = {
     "ohbbbbbbbbbo..",
     "obbbbbbbewbo..",
     "obbbbbbbeebboo",
-    "obbbbbbbbbbbho",
-    "obbbbbbcbbbbbo",
+    "obbbbbbbeebbho",
+    "obbbbbccbbbbbo",
     ".oBbbbbbbbbbBo",
     "..oBBBBBBBBBo.",
     "...ooooooooo..",
@@ -33,7 +33,7 @@ const parts: Record<string, Grid> = {
   maneBack: [
     "....ooo.ooo.",
     "..oommmommmo",
-    ".ommmmmmmmmo",
+    ".ommwmmmmmmo",
     "ommmmmmmmmo.",
     "ommmmmmmmMo.",
     ".ommmmmmMo..",
@@ -46,7 +46,7 @@ const parts: Record<string, Grid> = {
   fringe: [
     "..oo.o.",
     ".ommomo",
-    "ommmmmo",
+    "omwmmmo",
     "oMmmMo.",
     ".oooo..",
   ],
@@ -72,17 +72,17 @@ const parts: Record<string, Grid> = {
   ],
   legsStand: [
     "..obbo...obbo.",
-    "..oBBo...oBBo.",
+    "..oMMo...oMMo.",
     "..oooo...oooo.",
   ],
   legsStepA: [
     "..obbo...obbo.",
-    ".oBBo.....oBBo",
+    ".oMMo.....oMMo",
     ".oooo.....oooo",
   ],
   legsStepB: [
     "..obbo...obbo.",
-    "...oBBo.oBBo..",
+    "...oMMo.oMMo..",
     "...oooo.oooo..",
   ],
   legsTuck: [
@@ -92,7 +92,7 @@ const parts: Record<string, Grid> = {
   ],
   legsSit: [
     ".........obbo.",
-    ".........oBBo.",
+    ".........oMMo.",
     "oooooo...oooo.",
   ],
   wingDown: [

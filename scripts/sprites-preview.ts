@@ -8,7 +8,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { composeAll } from "../src/engine/sprite/compose.ts";
 import { type Palette, rasterize } from "../src/engine/sprite/raster.ts";
 import { PONY_VARIANTS, ponySprite } from "../src/engine/pets/pony.ts";
-import { PONY_PALETTES, type OutlineStyle, type PonyPaletteName, petPalette } from "../src/engine/pets/palettes.ts";
+import { PONY_PALETTES, type OutlineStyle, type PonyPaletteName, seedPalette } from "../src/engine/pets/palettes.ts";
 import { validateSprite } from "../src/engine/sprite/validate.ts";
 import { encodePng } from "../src/tools/png.ts";
 
@@ -27,8 +27,7 @@ function sheet(style: OutlineStyle, scale: number): { w: number; h: number; data
     if (errors.length) throw new Error(errors.join("\n"));
     const all = composeAll(def);
     for (const name of PALETTES) {
-      const { body, accent } = PONY_PALETTES[name];
-      rows.push({ pal: petPalette(body, accent, style), frames: Object.values(all).flat().map((f) => [...f.grid]) });
+      rows.push({ pal: seedPalette(PONY_PALETTES[name], style), frames: Object.values(all).flat().map((f) => [...f.grid]) });
     }
   }
   const cell = 24 * scale + GAP * scale;
@@ -74,8 +73,7 @@ for (const style of ["soft", "ink"] as const) {
   PONY_VARIANTS.forEach((variant, ry) => {
     const grid = composeAll(ponySprite(variant))["idle"]?.[0]?.grid ?? [];
     names.forEach((name, cx) => {
-      const { body, accent } = PONY_PALETTES[name];
-      const img = rasterize(grid, petPalette(body, accent, style), scale);
+      const img = rasterize(grid, seedPalette(PONY_PALETTES[name], style), scale);
       for (let y = 0; y < img.height; y++)
         for (let x = 0; x < img.width; x++) {
           const s = (y * img.width + x) * 4;

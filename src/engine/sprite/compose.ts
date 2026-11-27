@@ -15,7 +15,7 @@ export function compose(def: SpriteDef, ops: FrameOps = {}): Frame {
     const part = def.parts[partName];
     if (!part) throw new Error(`${def.id}: layer "${layer}" uses unknown part "${partName}"`);
     let grid = part;
-    if (ops.blink) grid = blink(grid);
+    if (ops.blink && grid.some((r) => r.includes("e"))) grid = blink(grid);
     const [dx, dy] = ops.offset?.[layer] ?? [0, 0];
     const ox = place.x + dx;
     const oy = place.y + dy;
@@ -45,7 +45,8 @@ export function compose(def: SpriteDef, ops: FrameOps = {}): Frame {
 
 /**
  * Closes the eyes: in each column the lowest eye pixel becomes the lid line
- * (`o`), the other eye pixels become body (`b`).
+ * (`o`), the other eye pixels become body (`b`). `compose` only applies it to
+ * parts that have eyes (`e`), so glints elsewhere (mane, wings) survive.
  */
 export function blink(grid: Grid): Grid {
   const rows = grid.map((r) => r.split(""));
