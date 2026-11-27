@@ -246,7 +246,8 @@
     "bench": "node scripts/bench.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "sprites:validate": "node scripts/sprites-validate.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
