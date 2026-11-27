@@ -17,10 +17,11 @@ _Last updated: 2026-11-28_
 - CI workflow (lint, format, types, tests, sprites, behaviour report, integration under xvfb, `.vsix` artifact); release workflow with `vsce publish --oidc` + Open VSX, prepared and never run.
 - LICENSE, CHANGELOG (0.1.0, unreleased), CODE_OF_CONDUCT, SECURITY, CONTRIBUTING ("add a pet in one file"), issue templates, `good first pet` label definition, README with GIF, icon generated at build time.
 - `npm run package` → `marshmeadow-0.1.0.vsix` (48 KiB).
+- README and Marketplace look: banner and cast sheet drawn by the engine with Dancing Script / Quicksand lettering (OFL), pink gallery banner; icon = winged pony under a rainbow arc.
 
 ## Next (user)
 
-- Choose the GitHub repo, add `repository` to package.json (enables README images in the Marketplace), create the labels, push.
+- Create the public GitHub repo, then add `repository`/`bugs`/`homepage` to package.json (enables README images on the Marketplace), create the labels, push. Claude could not check git credentials here (permission denied).
 - First release by hand: upload the `.vsix` on the Marketplace publisher page; Open VSX namespace and token.
 
 ## Open items
