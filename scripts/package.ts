@@ -17,6 +17,7 @@ if (!pkg.repository) {
   mkdirSync("out", { recursive: true });
   const readme = readFileSync("README.md", "utf8")
     .replace(/^!\[[^\]]*\]\([^)]*\)\n\n?/gm, "") // relative images
+    .replace(/<p align="center">\s*<img src="(?!https?:)[^"]*"[^>]*>\s*<\/p>\n\n?/g, "") // relative <img> blocks
     .replace(/\[([^\]]+)\]\((?!https?:|#)[^)]*\)/g, "$1"); // relative links become plain text
   writeFileSync("out/README.marketplace.md", readme);
   args.push("--allow-missing-repository", "--readme-path", "out/README.marketplace.md");
