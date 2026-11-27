@@ -4,7 +4,6 @@
 !dist/webview.js
 !media/**
 !package.json
-!README.md
 !LICENSE
 !package.nls*.json
 !l10n/**

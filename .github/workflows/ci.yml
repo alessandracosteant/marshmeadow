@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Formatting
+        run: npm run format:check
+      - name: Type check
+        run: npm run typecheck
+      - name: Unit and property tests
+        run: npm test
+      - name: Sprite validation (including author and license)
+        run: npm run sprites:validate
+      - name: Behaviour report (chains and Monte Carlo)
+        run: npm run behavior-report
+      - name: Integration tests in VS Code
+        run: xvfb-run -a npm run test:integration
+      - name: Build the .vsix
+        run: npm run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: marshmeadow-vsix
+          path: "*.vsix"
+          if-no-files-found: error

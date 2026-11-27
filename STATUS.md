@@ -1,29 +1,30 @@
 # Status
 
-_Last updated: 2026-11-27_
+_Last updated: 2026-11-28_
 
-| Phase                    | State                                                              |
-| ------------------------ | ------------------------------------------------------------------ |
-| 0: Research              | ✅ approved 2026-11-27                                             |
-| 1: Engine (pure TS, TDD) | ✅ approved 2026-11-27, style `soft`                               |
-| 2: Extension MVP         | ✅ ok given 2026-11-27 (the `.vsix` is not yet tried in an editor) |
-| 3: Content and magic     | 🛑 Checkpoint 3: waiting for review                                |
-| 4: Quality and release   | ⏳                                                                 |
+| Phase                    | State                                                               |
+| ------------------------ | ------------------------------------------------------------------- |
+| 0: Research              | ✅ approved 2026-11-27                                              |
+| 1: Engine (pure TS, TDD) | ✅ approved 2026-11-27, style `soft`                                |
+| 2: Extension MVP         | ✅ ok given 2026-11-27                                              |
+| 3: Content and magic     | ✅ ok given 2026-11-28 (puff and royal pets dropped, bunny redrawn) |
+| 4: Quality and release   | 🛑 Final checkpoint: waiting for review                             |
 
-## Done (Phase 3)
+## Done (Phase 4)
 
-- Species: kawaii `marsh` (renamed from mochi: too close to a sticker character) and `bun` (chibi bunny, redrawn on request). `puff` and the royal pets were removed on request. A registry drives the species.
-- Dress-up: `cape`, `pearls`, `bow`, `glasses`, `tiara` on head/neck/eyes anchors, z order, mirrored; Dress Up command. Marsh kittens wear the bow at the neck by default.
-- Worlds: `sugar-castle`, `strawberry-meadow`, `cotton-candy-sky`, `starlight-dream`; parallax clouds at v/z; `auto` = sugar-castle (light) / starlight-dream (dark).
-- Pamper: brushing (EMA of pointer speed over the pet), treat (crumbs), bubble bath (bubbles with ay < 0). Pamper command.
-- Work reactions, each with a setting: save → dance, errors → 0 → rainbow overlay, `breakReminderMinutes` (default 0).
-- English + Italian (manifest nls, vscode.l10n, webview strings). 197 tests.
+- Prettier, ESLint (typescript-eslint strict; purity rules for engine and host), fast-check properties (colour, sprites, chains, energy, import/export, parsers).
+- `sprites:validate` (sprites, author, allowed licenses, accessories); integration tests in a real VS Code (4 passing).
+- CI workflow (lint, format, types, tests, sprites, behaviour report, integration under xvfb, `.vsix` artifact); release workflow with `vsce publish --oidc` + Open VSX, prepared and never run.
+- LICENSE, CHANGELOG (0.1.0, unreleased), CODE_OF_CONDUCT, SECURITY, CONTRIBUTING ("add a pet in one file"), issue templates, `good first pet` label definition, README with GIF, icon generated at build time.
+- `npm run package` → `marshmeadow-0.1.0.vsix` (48 KiB).
 
-## Next
+## Next (user)
 
-- Phase 4: strict lint/format, fast-check properties, CI, release workflow (not run), docs, CONTRIBUTING, README with GIF, icon.
+- Choose the GitHub repo, add `repository` to package.json (enables README images in the Marketplace), create the labels, push.
+- First release by hand: upload the `.vsix` on the Marketplace publisher page; Open VSX namespace and token.
 
 ## Open items
 
-- Not run here: real VS Code/VSCodium, `@vscode/test-web`; canvas CPU to measure in Process Explorer.
 - Commits `c0cf67a`, `ce234ae` contain `Co-Authored-By`: rewrite only with the user's ok, before any push.
+- Not run: `@vscode/test-web`; visual check of the webview in an editor; canvas CPU in Process Explorer.
+- `npm audit`: advisories in mocha's dev-only dependencies, no fix available.

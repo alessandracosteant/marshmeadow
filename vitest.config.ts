@@ -8,6 +8,8 @@ export default defineConfig({
   },
   test: {
     include: ["test/**/*.test.ts"],
+    // Integration tests run inside VS Code (npm run test:integration).
+    exclude: ["test/integration/**", "node_modules/**"],
     reporters: ["dot"],
   },
 });

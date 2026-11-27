@@ -1,0 +1,42 @@
+# Publishes a tagged release. Prepared, not yet used: the first release is
+# uploaded by hand from the Marketplace publisher page. After that, this
+# workflow publishes with Trusted Publishing (OIDC, no stored PAT) and to
+# Open VSX with the OVSX_PAT secret.
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write # attach the .vsix to the GitHub release
+      id-token: write # OIDC token for vsce publish --oidc
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run lint && npm run typecheck && npm test && npm run sprites:validate && npm run behavior-report
+      - name: Check that the tag matches package.json
+        run: test "v$(node -p 'require("./package.json").version')" = "${GITHUB_REF_NAME}"
+      - name: Package
+        run: npm run package
+      - name: Publish to the VS Code Marketplace (Trusted Publishing)
+        run: npx vsce publish --oidc --packagePath *.vsix
+      - name: Publish to Open VSX
+        run: npx ovsx publish *.vsix --pat "$OVSX_PAT"
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+      - name: GitHub release
+        run: gh release create "$GITHUB_REF_NAME" *.vsix --title "$GITHUB_REF_NAME" --notes-file CHANGELOG.md
+        env:
+          GH_TOKEN: ${{ github.token }}

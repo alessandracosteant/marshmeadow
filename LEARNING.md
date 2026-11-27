@@ -230,3 +230,19 @@ conta.
 0.44 s; con altri 0.8 s sopra soglia il pet è felice.
 
 **Test.** `test/engine/world.test.ts`, "brushing reaches its smoothed rate…".
+
+## Property-based testing
+
+**Intuizione.** Un test classico controlla un esempio scelto da noi. Un property
+test controlla una _legge_ su centinaia di esempi generati a caso, e quando
+fallisce riduce l'input al caso più piccolo che la rompe.
+
+**Formula.** ∀x ∈ X: P(x). Per esempio, per ogni lista di pet x vale
+`import(export(x)) = x`; per ogni colore c, `gamutMap(c)` è nel gamut e ha la
+stessa L e la stessa h.
+
+**Esempio.** fast-check genera 200 liste di pet casuali (nomi, specie,
+accessori) e 100 lanci di stella con e, attrito e velocità casuali: l'energia
+non cresce mai.
+
+**Test.** `test/property/properties.test.ts`.

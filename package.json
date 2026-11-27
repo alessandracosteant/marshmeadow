@@ -2,10 +2,11 @@
   "name": "marshmeadow",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "publisher": "alessandracosteant",
   "license": "MIT",
+  "icon": "media/icon.png",
   "engines": {
     "vscode": "^1.90.0",
     "node": ">=26"
@@ -13,6 +14,7 @@
   "type": "module",
   "main": "./dist/extension.cjs",
   "browser": "./dist/web/extension.js",
+  "l10n": "./l10n",
   "categories": [
     "Other"
   ],
@@ -241,14 +243,15 @@
     "sprites:preview": "node scripts/sprites-preview.ts",
     "demo:gif": "node scripts/demo-gif.ts",
     "build": "node scripts/build.ts",
-    "package": "node scripts/build.ts --production && vsce package --no-dependencies --skip-license --allow-missing-repository",
+    "package": "node scripts/package.ts",
     "vscode:prepublish": "node scripts/build.ts --production",
     "bench": "node scripts/bench.ts",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "sprites:validate": "node scripts/sprites-validate.ts",
-    "test:integration": "node scripts/build.ts && esbuild test/integration/extension.test.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --outfile=out/integration/extension.test.cjs --log-level=warning && vscode-test"
+    "test:integration": "node scripts/build.ts && esbuild test/integration/extension.test.ts --bundle --platform=node --format=cjs --target=node18 --external:vscode --outfile=out/integration/extension.test.cjs --log-level=warning && vscode-test",
+    "icon": "node scripts/icon.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -266,6 +269,5 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
     "vitest": "5.1.2"
-  },
-  "l10n": "./l10n"
+  }
 }

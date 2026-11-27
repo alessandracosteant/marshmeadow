@@ -1,0 +1,7 @@
+# Labels to create on GitHub (Issues > Labels), by hand or with a label-sync action.
+- name: good first pet
+  color: "f9c6d8"
+  description: A new original pet, a great first contribution
+- name: bug
+  color: "d73a4a"
+  description: Something does not work
