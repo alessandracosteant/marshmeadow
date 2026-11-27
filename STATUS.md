@@ -4,34 +4,28 @@ _Last updated: 2026-11-27_
 
 | Phase | State |
 |---|---|
-| 0: Research | ✅ approved on 2026-11-27 ([report](docs/phase-0-report.md)) |
-| 1: Engine (pure TS, TDD) | ⏭️ next, not started |
+| 0: Research | ✅ approved 2026-11-27 ([report](docs/phase-0-report.md)) |
+| 1: Engine (pure TS, TDD) | 🛑 Checkpoint 1: waiting for the style choice |
 | 2: Extension MVP | ⏳ |
 | 3: Content and magic | ⏳ |
 | 4: Quality and release | ⏳ |
 
-## Done
-- Phase 0 report: covers vscode-pets and its derivatives, prior art, the VS Code APIs, publishing, the name and licenses.
-- Decisions recorded in [CLAUDE.md](CLAUDE.md):
-  - name `marshmeadow`, publisher `alessandracosteant`;
-  - pony variants `trotter`/`winged`/`horned`, no symbols on the flank;
-  - npm, Node 26, `engines.vscode ^1.90.0`, web support;
-  - high-contrast light selector and a `MutationObserver` for theme changes.
-- Git repository initialised; `.claude/settings.local.json` is ignored.
-- Minimal `package.json` (metadata and engines only) and `.node-version`.
+## Done (Phase 1)
+- `src/engine/`: `rng` (mulberry32), `color` (OKLCH, gamut, ramps, night, WCAG), `sprite/` (format, compose, blink/bob/legs/flip, validator, raster), `behavior` (semi-Markov), `physics/` (timestep, flight, star, steering, intercept, particles), `rainbow`.
+- Pony `trotter`/`winged`/`horned`, 6 palettes, 24×24, states idle/walk/sit/sleep/hop/happy (+fly).
+- `npm test` (101 tests), `npm run behavior-report`, `npm run sprites:preview`, PNG encoder in `src/tools/png.ts`.
+- [docs/math.md](docs/math.md), [LEARNING.md](LEARNING.md) (Phase 1 concepts).
 
-## Next: Phase 1
-Start with 1.1, the deterministic RNG (`mulberry32`). Then, in TDD order:
-1. sprite format and validator;
-2. OKLCH palettes;
-3. semi-Markov chain and behavior report;
-4. physics;
-5. rainbow;
-6. `sprites:preview`.
+## Decisions
+- 24×24 frames. In-frame motion is downward only; the jump height comes from physics.
+- Steering uses a reaction time τ = 0.1 s (no overshoot when τ ≤ R/(4·v_max)).
+- Rainbow C = 0.07: the weakest hue (blue) limits the constant chroma.
 
-Checkpoint 1 is the gallery plus 2 style directions. Stop there.
+## Next
+- Pick a style direction: `soft` (outline coloured from the mane) or `ink` (one dark plum outline).
+- Then Phase 2 (the extension MVP).
 
 ## Open items
-- Sprite size, 24 or 32 px: propose one with reasons during Phase 1.
-- Phase 3: compare the pink "mochi kitten" with existing sticker characters.
-- The GitHub repo name has not been decided. The local folder is still called `sugarcloud-pets`.
+- Commits `c0cf67a` and `ce234ae` contain `Co-Authored-By`: rewriting them needs the user's ok before any push.
+- The pink and peach anchors are slightly out of gamut (gamut-mapped to C 0.072 and 0.075).
+- Phase 3: compare the pink "mochi kitten" with existing sticker characters. GitHub repo name not decided.
