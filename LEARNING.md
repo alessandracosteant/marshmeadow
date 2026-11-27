@@ -1,0 +1,138 @@
+# Imparare con Marshmeadow
+
+Una voce per concetto. Ogni voce segue lo stesso schema: intuizione → formula →
+esempio con i nostri valori → test che la verifica. Le derivazioni complete sono
+in [docs/math.md](docs/math.md).
+
+## Palette swap
+**Intuizione.** Uno sprite non contiene colori ma ruoli: `b` è il corpo, `B` la
+sua ombra, `m` la criniera e così via. Per cambiare colore al pony basta cambiare
+la tabella ruolo → colore, senza ridisegnare nulla.
+
+**Formula.** `pixel(x, y) = palette[grid[y][x]]`, dove `.` resta trasparente.
+
+**Esempio.** Lo stesso pony diventa `strawberry`, con corpo `oklch(0.93 0.045 355°)`
+e criniera `oklch(0.74 0.13 5°)`, oppure `mint`, cambiando solo due colori base.
+Le ombre e le luci si ricavano da quelli.
+
+**Test.** `test/engine/sprite.test.ts` (rasterize) e `test/engine/pets.test.ts`
+(contorno ≥ 3:1 sul corpo in ogni palette).
+
+## OKLCH e hue shifting
+**Intuizione.** In OKLCH, L è la luminosità percepita, C la saturazione e h la
+tinta. Se cambi L, il colore "sembra" più chiaro o più scuro della stessa quantità
+qualunque sia la tinta, cosa che in RGB non succede. Nella pixel art le ombre
+belle non sono solo più scure: ruotano verso il blu-viola, mentre le luci ruotano
+verso il giallo.
+
+**Formula.** Un passo di ombra:
+- `L − 0.08`;
+- `C × 1.12`;
+- h ruota verso 285°, al massimo di 12°.
+
+Se il colore esce dall'sRGB, C si riduce per bisezione.
+
+**Esempio.** Il rosa delle ancore, `oklch(0.88 0.09 355°)`, esce dal gamut e
+viene portato a C ≈ 0.072.
+
+**Test.** `test/engine/color.test.ts`: round-trip < 1/255, gamut mapping, rampe.
+
+## Catene di Markov e semi-Markov
+**Intuizione.** Il pony "tira un dado" per decidere cosa fare dopo: questa è la
+matrice P. Poi resta in quello stato per un tempo casuale T_i, ed è la parte
+"semi". Il tempo passato in uno stato dipende da quante volte ci entra e da
+quanto ci resta.
+
+**Formula.**
+- π = πP, calcolata con la power iteration. Converge solo se la catena è
+  irriducibile e aperiodica.
+- Quota di tempo dello stato i: `π_i·E[T_i] / Σ_j π_j·E[T_j]`.
+
+**Esempio.** Per il trotter, π(sleep) = 0.067, quindi entra di rado nel sonno.
+Però ci resta in media 30 s, e così dorme il 26.1 % del tempo.
+
+**Test.** `test/engine/behavior.test.ts` (caso 1/7–6/7 e Monte Carlo < 1 punto
+percentuale) e `npm run behavior-report`.
+
+## Timestep fisso
+**Intuizione.** I frame del browser non durano tutti uguale. Se la fisica usasse
+la durata del frame, la stella rimbalzerebbe in modo diverso su ogni PC. Per
+questo la fisica avanza sempre a passi di 1/60 s, e il disegno interpola tra
+uno stato e l'altro.
+
+**Formula.**
+- `acc += frame` (con un massimo di 0.25 s);
+- finché `acc ≥ dt`: fai un passo e `acc −= dt`;
+- poi `α = acc/dt`.
+
+**Esempio.** Un blocco di 5 s fa al massimo 0.25/(1/60) = 15 passi. Senza questo
+limite si avrebbe la "spirale della morte": frame sempre più lunghi.
+
+**Test.** `test/engine/physics.test.ts`, sezione "fixed timestep".
+
+## Restituzione e serie geometrica
+**Intuizione.** A ogni rimbalzo la stella conserva una frazione e della velocità.
+L'altezza dipende da v², quindi a ogni rimbalzo resta una frazione e² dell'altezza.
+I rimbalzi in teoria sono infiniti, ma la loro somma è finita, come nel paradosso
+di Zenone.
+
+**Formula.**
+- `h_{n+1} = e²·h_n`;
+- `T_tot = t₀(1+e)/(1−e)`, con `t₀ = √(2h₀/g)`.
+
+**Esempio.** Con h₀ = 200 px e g = 900 px/s², t₀ = 0.667 s. Con e = 0.5 si ottiene
+T_tot = 2.0 s.
+
+**Test.** `physics.test.ts`:
+- "bounces to h_{n+1} = e² h_n";
+- "comes to rest after T_tot";
+- "never gains energy", su 50 lanci casuali.
+
+## Steering
+**Intuizione.** Il pet non si teletrasporta: vuole una velocità (desired) e ci
+arriva sterzando gradualmente. In arrive rallenta dentro un raggio R, come
+un'auto che frena prima dello stop.
+
+**Formula.**
+- `a = (desired − v)/τ`;
+- dentro R, `|desired| = v_max·d/R`;
+- non oscilla se `τ ≤ R/(4·v_max)`.
+
+**Esempio.** Con R = 40 e v_max = 60 il limite è 0.167 s. Noi usiamo τ = 0.1 s.
+Con τ = 1 s il pet supera il bersaglio e torna indietro.
+
+**Test.** `physics.test.ts`: "arrive settles…", "overshoots when…" e
+"closed-form intercept" (t = 2.5 s).
+
+## Object pool
+**Intuizione.** Creare e buttare oggetti a ogni frame costringe il garbage
+collector a lavorare e fa scattare l'animazione. Invece prepariamo N particelle
+una volta sola e le riciclamo.
+
+**Formula.**
+- spawn = pop dalla lista libera (se è vuota, la particella si scarta);
+- morte quando `age ≥ life` = push nella lista libera;
+- opacità `α(t) = 1 − t/T`.
+
+**Esempio.** A metà vita (0.5 s su 2 s) una particella ha α = 0.75.
+
+**Test.** `physics.test.ts`, sezione "particle pool".
+
+## Geometria dell'arcobaleno
+**Intuizione.** Sono anelli concentrici dello stesso spessore, con il rosso
+all'esterno. Le tinte sono equidistanti in OKLCH, così nessuna banda sembra più
+chiara delle altre.
+
+**Formula.**
+- `r_i = R − i·w`;
+- `h_i = h₀ + (h₁−h₀)·i/(n−1)`;
+- L e C sono costanti;
+- shimmer: `ΔL_i(t) = 0.02·sin(2πt/6 − 0.6·i)`.
+
+**Esempio.** A L = 0.86 il blu arriva al massimo a C ≈ 0.071, quindi tutto
+l'arcobaleno usa C = 0.07. È la tinta più debole a decidere per tutte.
+
+**Test.** `test/engine/rainbow.test.ts`.
+
+## In arrivo (Fase 2)
+Host, webview e CSP · DPR frazionario · specificità CSS.
