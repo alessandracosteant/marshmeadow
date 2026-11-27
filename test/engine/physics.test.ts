@@ -71,6 +71,14 @@ describe("thrown star", () => {
     }
   });
 
+  it("does not gain energy when it starts on the floor moving down (regression)", () => {
+    const p = box({ e: 0, drag: 0, mu: 0 });
+    const s = star(0, 200, 0, 2.23e-321);
+    const before = starEnergy(s, p);
+    stepStar(s, p, 1 / 60);
+    expect(starEnergy(s, p)).toBeLessThanOrEqual(before + 1e-9);
+  });
+
   it("bounces to h_{n+1} = e^2 h_n", () => {
     const p = box({ e: 0.7, drag: 0, epsilon: 1 });
     const s = star(100, 0, 0, 0);

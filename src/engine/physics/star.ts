@@ -40,7 +40,10 @@ function stepVertical(s: Star, p: StarParams, dt: number): void {
     // Solve floor = y + vy tau + g tau^2 / 2 for the first tau > 0.
     const a = 0.5 * p.g;
     const disc = vy * vy - 4 * a * (y - p.floor);
-    const tau = disc >= 0 ? (-vy + Math.sqrt(disc)) / (2 * a) : Infinity;
+    // Already on the floor and moving down: the impact is now. (Rounding can
+    // otherwise give a tiny negative tau and let gravity add energy.)
+    const touching = y >= p.floor - 1e-9 && vy >= 0;
+    const tau = touching ? 0 : disc >= 0 ? (-vy + Math.sqrt(disc)) / (2 * a) : Infinity;
     if (tau > t || tau < 0) {
       y += vy * t + a * t * t;
       vy += p.g * t;

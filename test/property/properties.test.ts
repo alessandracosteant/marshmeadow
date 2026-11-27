@@ -162,7 +162,11 @@ describe("physics", () => {
           e = now;
         }
       }),
-      { numRuns: 100 },
+      {
+        numRuns: 100,
+        // Found by fast-check: resting on the floor with a denormal downward speed.
+        examples: [[{ x: 0, y: 200, vx: 0, vy: 2.23e-321, e: 0, drag: 0, mu: 0 }]],
+      },
     );
   });
 });
