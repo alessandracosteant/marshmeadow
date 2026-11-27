@@ -1,0 +1,191 @@
+/**
+ * Pastel pony: bean-shaped body, short legs, cloud-shaped mane and tail.
+ * Variants: trotter, winged, horned. No marks on the flank, ever.
+ */
+import { bob, blinkAt, legCycle, withAll, zip } from "../sprite/derive.ts";
+import type { Animation, FrameOps, Grid, Placement, SpriteDef } from "../sprite/types.ts";
+
+export const PONY_VARIANTS = ["trotter", "winged", "horned"] as const;
+export type PonyVariant = (typeof PONY_VARIANTS)[number];
+
+const parts: Record<string, Grid> = {
+  head: [
+    "...oooooo.....",
+    "..ohhhhhbo....",
+    ".ohhbbbbbbo...",
+    "ohhbbbbbbbbo..",
+    "ohbbbbbbbbbo..",
+    "obbbbbbbewbo..",
+    "obbbbbbbeebboo",
+    "obbbbbbbbbbbho",
+    "obbbbbbcbbbbbo",
+    ".oBbbbbbbbbbBo",
+    "..oBBBBBBBBBo.",
+    "...ooooooooo..",
+  ],
+  ear: [
+    "..o.",
+    ".oho",
+    "ohbo",
+    "ohbo",
+  ],
+  maneBack: [
+    "....ooo.ooo.",
+    "..oommmommmo",
+    ".ommmmmmmmmo",
+    "ommmmmmmmmo.",
+    "ommmmmmmmMo.",
+    ".ommmmmmMo..",
+    "ommmmmmMMo..",
+    "oMmmmmMMo...",
+    "oMMmmMMo....",
+    ".oMMMMo.....",
+    "..oooo......",
+  ],
+  fringe: [
+    "..oo.o.",
+    ".ommomo",
+    "ommmmmo",
+    "oMmmMo.",
+    ".oooo..",
+  ],
+  tail: [
+    "..ooo.",
+    ".ommmo",
+    "ommmmo",
+    "ommmMo",
+    ".oMMmo",
+    "ommmo.",
+    "oMMo..",
+    ".oo...",
+  ],
+  body: [
+    "...ooooooo...",
+    ".oohhhhhhhoo.",
+    "ohhhbbbbbbbbo",
+    "ohbbbbbbbbbbo",
+    "obbbbbbbbbbbo",
+    "obbbbbbbbbbBo",
+    ".oBbbbbbbbBo.",
+    "..ooooooooo..",
+  ],
+  legsStand: [
+    "..obbo...obbo.",
+    "..oBBo...oBBo.",
+    "..oooo...oooo.",
+  ],
+  legsStepA: [
+    "..obbo...obbo.",
+    ".oBBo.....oBBo",
+    ".oooo.....oooo",
+  ],
+  legsStepB: [
+    "..obbo...obbo.",
+    "...oBBo.oBBo..",
+    "...oooo.oooo..",
+  ],
+  legsTuck: [
+    "..............",
+    "..............",
+    ".oooo....oooo.",
+  ],
+  legsSit: [
+    ".........obbo.",
+    ".........oBBo.",
+    "oooooo...oooo.",
+  ],
+  wingDown: [
+    "oo.......",
+    "owoo.....",
+    "ohhhooo..",
+    "ohhhhhhoo",
+    "ohhhhhhho",
+    ".ohbhbhbo",
+    "..oBoBoBo",
+    "...o.o.o.",
+  ],
+  wingUp: [
+    "ooooo....",
+    "owhhhoooo",
+    "ohhhhhhho",
+    ".ohhhhhho",
+    "..ohbhbho",
+    "...oBoBoo",
+    "....o.o..",
+    ".........",
+  ],
+  horn: [
+    "..o.",
+    ".owo",
+    ".omo",
+    ".oMo",
+    "omMo",
+    "oMmo",
+  ],
+};
+
+const BASE_LAYERS = ["tail", "legs", "body", "maneBack", "ear", "head", "fringe"];
+
+const rest: Record<string, Placement> = {
+  tail: { part: "tail", x: 0, y: 11 },
+  legs: { part: "legsStand", x: 3, y: 21 },
+  body: { part: "body", x: 4, y: 13 },
+  maneBack: { part: "maneBack", x: 5, y: 2 },
+  ear: { part: "ear", x: 16, y: 1 },
+  head: { part: "head", x: 10, y: 4 },
+  fringe: { part: "fringe", x: 13, y: 3 },
+  wing: { part: "wingDown", x: 4, y: 7 },
+  horn: { part: "horn", x: 19, y: 0 },
+};
+
+function animations(upper: readonly string[], variant: PonyVariant): Record<string, Animation> {
+  const breathe = bob(upper, [0, 0, 0, 1, 1, 1, 0, 0]);
+  const sitDown: FrameOps = { offset: Object.fromEntries(upper.map((l) => [l, [0, 2] as const])), swap: { legs: "legsSit" } };
+  const lieDown: FrameOps = { offset: Object.fromEntries(upper.map((l) => [l, [0, 2] as const])), swap: { legs: "legsTuck" } };
+  const tucked: FrameOps = { swap: { legs: "legsTuck" }, offset: { legs: [0, -2] } };
+  const squash: FrameOps = { offset: Object.fromEntries(upper.map((l) => [l, [0, 1] as const])) };
+
+  const anims: Record<string, Animation> = {
+    idle: { fps: 4, loop: true, frames: blinkAt(breathe, 6) },
+    walk: {
+      fps: 8,
+      loop: true,
+      frames: zip(legCycle("legs", ["legsStand", "legsStepA", "legsStand", "legsStepB"]), bob(upper, [0, 1, 0, 1])),
+    },
+    sit: { fps: 3, loop: true, frames: blinkAt(withAll(bob(["head", "maneBack", "fringe", "horn"], [0, 0, 0, 0, 0, 0]), sitDown), 4) },
+    sleep: { fps: 2, loop: true, frames: withAll(bob(upper, [0, 0, -1, -1]), { ...lieDown, blink: true }) },
+    hop: {
+      fps: 10,
+      loop: false,
+      // Height comes from physics; the sprite only squashes and tucks.
+      frames: [squash, {}, tucked, {}, squash],
+    },
+    happy: { fps: 8, loop: true, frames: zip(bob(upper, [1, 1, 0, 0]), [{ blink: true }, { blink: true }, {}, {}]) },
+  };
+  if (variant === "winged") {
+    anims["fly"] = {
+      fps: 8,
+      loop: true,
+      frames: zip(legCycle("wing", ["wingDown", "wingUp"]), [tucked]),
+    };
+  }
+  return anims;
+}
+
+export function ponySprite(variant: PonyVariant): SpriteDef {
+  const layers = [...BASE_LAYERS];
+  if (variant === "winged") layers.splice(layers.indexOf("ear"), 0, "wing");
+  if (variant === "horned") layers.push("horn");
+  const upper = layers.filter((l) => l !== "legs");
+  return {
+    id: `pony-${variant}`,
+    author: "Marshmeadow contributors",
+    license: "MIT",
+    size: 24,
+    parts,
+    layers,
+    rest: Object.fromEntries(layers.map((l) => [l, rest[l] as Placement])),
+    anchors: { head: { layer: "head", x: 5, y: 0 }, neck: { layer: "head", x: 1, y: 9 } },
+    animations: animations(upper, variant),
+  };
+}
