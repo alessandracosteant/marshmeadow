@@ -177,6 +177,42 @@ k = max(1, round(s·dpr))        CSS size of one art pixel = k/dpr
 
 *Check:* `deviceScale` in `test/engine/world.test.ts`.
 
+## 9. Parallax
+
+A layer at depth z drifts at speed v/z, with v = 6 art px/s at z = 1. Its x
+coordinate wraps around the view, so the clouds loop forever:
+```
+x(t) = ((x₀ + (v/z)·t + w) mod (W + w)) − w
+```
+Here W is the view width and w the cloud width.
+
+*Our numbers:* in `cotton-candy-sky`, the layers at z = 8, 4 and 2 move at
+0.75, 1.5 and 3 px/s, so the near clouds glide four times faster than the far
+ones. Far layers are drawn first. Under reduced motion t is frozen.
+
+*Check:* "drifts parallax layers at v/z…" in `test/engine/world.test.ts`.
+
+## 10. Brushing: an exponential moving average
+
+The pointer's speed over a pet, v = distance/dt in art px/s, is smoothed with
+time constant τ:
+```
+r ← r + (v − r)·(1 − e^(−dt/τ))      so with a steady stroke  r(t) = v·(1 − e^(−t/τ))
+```
+The pet is brushed once r stays above θ = 40 px/s for 0.8 s. With a steady
+stroke at v, r first reaches θ at `t* = τ·ln(v/(v − θ))`.
+
+*Our numbers:* τ = 0.4 s and v = 60 px/s give t* = 0.4·ln 3 = 0.44 s, so the pet
+is happy after 0.44 + 0.8 = 1.24 s. A slow hover at 18 px/s never counts.
+
+*Check:* the "brushing…" tests (r(τ) = 60·(1 − e⁻¹) ≈ 37.9).
+
+## 11. The celebration rainbow
+
+The overlay's opacity is `α(t) = min(1, t/0.5, (T − t)/1)` over T = 4 s: half a
+second to fade in, a hold, and one second to fade out. The bands use the
+geometry of section 7, and the shimmer moves L by ±0.02.
+
 ## Sources
 - B. Ottosson, "A perceptual color space for image processing", 2020. https://bottosson.github.io/posts/oklab/
 - W3C, CSS Color Module Level 4 (OKLab/OKLCH reference values). https://www.w3.org/TR/css-color-4/

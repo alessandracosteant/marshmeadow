@@ -6,23 +6,21 @@ _Last updated: 2026-11-27_
 |---|---|
 | 0: Research | ✅ approved 2026-11-27 |
 | 1: Engine (pure TS, TDD) | ✅ approved 2026-11-27, style `soft` |
-| 2: Extension MVP | 🛑 Checkpoint 2: `.vsix` + GIF, waiting for review |
-| 3: Content and magic | ⏳ |
+| 2: Extension MVP | ✅ ok given 2026-11-27 (the `.vsix` is not yet tried in an editor) |
+| 3: Content and magic | 🛑 Checkpoint 3: waiting for review |
 | 4: Quality and release | ⏳ |
 
-## Done (Phase 2)
-- Host (`src/extension/`): two webview views (Explorer/Panel via `position`), strict CSP + nonce, `globalState` store, 9 commands, 3 title buttons, first-run pony.
-- Webview (`src/webview/`): canvas, k = round(s·dpr), rAF + fixed timestep, 30 FPS cap, pause when hidden, live theme/reduced motion, pixel hit test, DOM bubble, roll call with aria-live.
-- Engine: `world.ts` (behaviour, walk/hop/fly, star chase with interception), `scene.ts` (display list), `env/meadow.ts` (day/night/HC), software renderer, GIF encoder.
-- 150 tests (host against a fake `vscode`); `npm run package` → `marshmeadow-0.0.0.vsix`.
-- Pulled forward on request: `sugar-castle` world (now `auto`) and the original mochi kitten (`kawaii/mochi`: vanilla, sakura, matcha). Species registry.
-- Engine CPU at 30 FPS: 1/5/10 pets = 5/19/27 µs per frame (<0.1% of a core). Canvas cost not measured yet.
+## Done (Phase 3)
+- Species: kawaii `marsh` (renamed from mochi: too close to a sticker character), `bun`, `puff` (floats); royal `kitten`, `pup`. A registry drives them.
+- Dress-up: `cape`, `pearls`, `bow`, `glasses`, `tiara` on head/neck/eyes anchors, z order, mirrored; Dress Up command. Marsh kittens wear the bow at the neck by default.
+- Worlds: `sugar-castle`, `strawberry-meadow`, `cotton-candy-sky`, `starlight-dream`; parallax clouds at v/z; `auto` = sugar-castle (light) / starlight-dream (dark).
+- Pamper: brushing (EMA of pointer speed over the pet), treat (crumbs), bubble bath (bubbles with ay < 0). Pamper command.
+- Work reactions, each with a setting: save → dance, errors → 0 → rainbow overlay, `breakReminderMinutes` (default 0).
+- English + Italian (manifest nls, vscode.l10n, webview strings). 197 tests.
 
 ## Next
-- User: install the `.vsix` in VS Code and VSCodium, check the list in the checkpoint report.
-- Then Phase 3 (kawaii and royal species, 3 environments, dress-up, pamper, work reactions, l10n).
+- Phase 4: strict lint/format, fast-check properties, CI, release workflow (not run), docs, CONTRIBUTING, README with GIF, icon.
 
 ## Open items
-- Not run here: real VS Code/VSCodium, `@vscode/test-web` (needs downloads). Canvas CPU to measure in Process Explorer.
-- `environment: auto` = sugar-castle until theme-based choice (Phase 3). A third-party character was asked for: declined (golden rule), the original kitten offered instead.
+- Not run here: real VS Code/VSCodium, `@vscode/test-web`; canvas CPU to measure in Process Explorer.
 - Commits `c0cf67a`, `ce234ae` contain `Co-Authored-By`: rewrite only with the user's ok, before any push.

@@ -16,6 +16,7 @@ Brief: [.claude/brief.md](.claude/brief.md) (Italian, written as `sugarcloud`; t
 
 ## Decisions
 - Pony variants `trotter`/`winged`/`horned` (never "earth"); no flank symbols; bean body, short legs, cloud mane.
+- Cast: pony (trotter/winged/horned), kawaii (`marsh` kitten, renamed from "mochi" after a sticker-character check; `bun`; `puff`), royal (`kitten`, `pup`). Requests for third-party characters are declined; offer an original instead.
 - Sprites 24×24, `soft` outline style (tinted from the mane; `ink` kept for high-contrast themes). In-frame motion only downward; jump height comes from physics.
 - npm (not pnpm); Node 26 via fnm (`.node-version` + `engines.node`); TypeScript 6.0.x (typescript-eslint needs <6.1); `engines.vscode ^1.90.0`; zero runtime deps (own PNG encoder on `node:zlib`).
 - Web in scope: `browser` webworker bundle, tested with `@vscode/test-web`.

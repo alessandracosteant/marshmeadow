@@ -180,3 +180,30 @@ ad alto contrasto chiaro, il body ha *due* classi.
 
 **Test.** Da verificare a mano nell'editor con un tema "High Contrast Light".
 Un test automatico arriverà con `@vscode/test-electron` in Fase 4.
+
+## Parallasse
+**Intuizione.** Dal finestrino di un treno le cose lontane sembrano muoversi
+piano e quelle vicine veloci. Dividendo la velocità per la profondità, un
+disegno piatto acquista spessore.
+
+**Formula.** `v_layer = v/z`, con la posizione che "ricomincia" dall'altro lato:
+`x(t) = ((x₀ + (v/z)·t + w) mod (W + w)) − w`.
+
+**Esempio.** Con v = 6 px/s, uno strato a z = 2 scorre a 3 px/s e uno a z = 8 a
+0.75 px/s, cioè quattro volte più lento.
+
+**Test.** `test/engine/world.test.ts`, "drifts parallax layers at v/z…".
+
+## Media mobile esponenziale (la spazzolata)
+**Intuizione.** Per capire se stai davvero spazzolando il pet, non basta un
+singolo scatto del mouse: serve un movimento costante. La media mobile
+esponenziale "dimentica" pian piano il passato, e così un colpo isolato non
+conta.
+
+**Formula.** `r ← r + (v − r)·(1 − e^(−dt/τ))`. Con un movimento costante
+`r(t) = v·(1 − e^(−t/τ))`, e r supera la soglia θ dopo `τ·ln(v/(v − θ))`.
+
+**Esempio.** Con τ = 0.4 s, v = 60 px/s e θ = 40 px/s, la soglia arriva a
+0.44 s; con altri 0.8 s sopra soglia il pet è felice.
+
+**Test.** `test/engine/world.test.ts`, "brushing reaches its smoothed rate…".
