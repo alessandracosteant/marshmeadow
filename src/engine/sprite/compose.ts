@@ -1,7 +1,5 @@
 import { ANCHOR_NAMES, type AnchorName, type Frame, type FrameOps, type Grid, type Point, type SpriteDef } from "./types.ts";
 
-const at = (grid: Grid, x: number, y: number): string => grid[y]?.[x] ?? ".";
-
 /** Draws parts back to front; `.` never overwrites. Pixels outside the frame throw. */
 export function compose(def: SpriteDef, ops: FrameOps = {}): Frame {
   const n = def.size;
