@@ -1,0 +1,9 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`mulberry32 > matches the reference output (regression) 1`] = `
+[
+  4207900869,
+  1317490944,
+  2079646450,
+]
+`;
