@@ -1,0 +1,18 @@
+# Claude Code local settings (never commit)
+.claude/settings.local.json
+
+# Dependencies and build output
+node_modules/
+dist/
+out/
+coverage/
+*.vsix
+
+# VS Code test downloads
+.vscode-test/
+.vscode-test-web/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log

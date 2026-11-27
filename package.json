@@ -1,0 +1,13 @@
+{
+  "name": "marshmeadow",
+  "displayName": "Marshmeadow Pets",
+  "description": "Original pastel pixel pets that live in your editor.",
+  "version": "0.0.0",
+  "private": true,
+  "publisher": "alessandracosteant",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0",
+    "node": ">=26"
+  }
+}
