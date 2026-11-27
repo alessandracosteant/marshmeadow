@@ -26,6 +26,6 @@ _Last updated: 2026-11-28_
 
 ## Open items
 
-- Commits `c0cf67a`, `ce234ae` contain `Co-Authored-By`: rewrite only with the user's ok, before any push.
+- History rewritten on 2026-11-28 (user ok): no `Co-Authored-By` lines left; file contents unchanged.
 - Not run: `@vscode/test-web`; visual check of the webview in an editor; canvas CPU in Process Explorer.
 - `npm audit`: advisories in mocha's dev-only dependencies, no fix available.
