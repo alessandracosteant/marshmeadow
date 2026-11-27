@@ -1,6 +1,7 @@
 /**
  * Renders a PNG gallery of the pony: every variant x two palettes x every
- * animation frame, at 1x and 4x, for both outline style directions.
+ * animation frame, at 1x and 4x, for both outline style directions; plus a
+ * palette sheet (idle frame, all six palettes) per style.
  * Output: preview/ (gitignored).
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -59,4 +60,31 @@ for (const style of ["soft", "ink"] as const) {
     writeFileSync(file, encodePng(w, h, data));
     console.log(`${file} ${w}x${h}`);
   }
+}
+
+// Palette sheet: one row per variant, one column per palette, idle frame 0, 4x.
+for (const style of ["soft", "ink"] as const) {
+  const scale = 4;
+  const names = Object.keys(PONY_PALETTES) as PonyPaletteName[];
+  const cell = (24 + GAP) * scale;
+  const w = names.length * cell + GAP * scale;
+  const h = PONY_VARIANTS.length * cell + GAP * scale;
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0; i < w * h; i++) data.set([BG[0] ?? 0, BG[1] ?? 0, BG[2] ?? 0, 255], i * 4);
+  PONY_VARIANTS.forEach((variant, ry) => {
+    const grid = composeAll(ponySprite(variant))["idle"]?.[0]?.grid ?? [];
+    names.forEach((name, cx) => {
+      const { body, accent } = PONY_PALETTES[name];
+      const img = rasterize(grid, petPalette(body, accent, style), scale);
+      for (let y = 0; y < img.height; y++)
+        for (let x = 0; x < img.width; x++) {
+          const s = (y * img.width + x) * 4;
+          if (img.data[s + 3] === 0) continue;
+          data.set(img.data.subarray(s, s + 4), ((GAP * scale + ry * cell + y) * w + GAP * scale + cx * cell + x) * 4);
+        }
+    });
+  });
+  const file = `${OUT}/pony-palettes-${style}-4x.png`;
+  writeFileSync(file, encodePng(w, h, data));
+  console.log(`${file} ${w}x${h}`);
 }
