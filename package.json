@@ -50,6 +50,12 @@
         "category": "Marshmeadow"
       },
       {
+        "command": "marshmeadow.dressUp",
+        "title": "Dress Up",
+        "category": "Marshmeadow",
+        "icon": "$(sparkle)"
+      },
+      {
         "command": "marshmeadow.throwStar",
         "title": "Throw Star",
         "category": "Marshmeadow",

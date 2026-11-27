@@ -14,7 +14,7 @@ const tiny: SpriteDef = {
   parts: { body: ["obbo", "oBBo"], head: ["ooo", "oew", "ooo"], legsA: ["o.o"], legsB: [".o."] },
   layers: ["legs", "body", "head"],
   rest: { body: { part: "body", x: 2, y: 20 }, head: { part: "head", x: 5, y: 18 }, legs: { part: "legsA", x: 2, y: 22 } },
-  anchors: { head: { layer: "head", x: 1, y: 0 }, neck: { layer: "body", x: 3, y: 0 } },
+  anchors: { head: { layer: "head", x: 1, y: 0 }, neck: { layer: "body", x: 3, y: 0 }, eyes: { layer: "head", x: 1, y: 1 } },
   animations: { idle: anim, walk: anim, sit: anim, sleep: anim, hop: anim, happy: anim },
 };
 
@@ -24,7 +24,7 @@ describe("compose", () => {
     expect(f.grid).toHaveLength(24);
     expect(f.grid[20]).toBe("..obbooo................");
     expect(f.grid[19]?.slice(5, 8)).toBe("oew");
-    expect(f.anchors).toEqual({ head: { x: 6, y: 18 }, neck: { x: 5, y: 20 } });
+    expect(f.anchors).toEqual({ head: { x: 6, y: 18 }, neck: { x: 5, y: 20 }, eyes: { x: 6, y: 19 } });
   });
 
   it("moves anchors with their layer's offset", () => {

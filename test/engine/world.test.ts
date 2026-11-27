@@ -9,7 +9,7 @@ const specs: PetSpec[] = [
   { id: "a", name: "Mochi", species: "pony", variant: "trotter", palette: "strawberry", seed: 1 },
   { id: "b", name: "Luna", species: "pony", variant: "winged", palette: "mint", seed: 2 },
   { id: "c", name: "Pifi", species: "pony", variant: "horned", palette: "lemon", seed: 3 },
-  { id: "k", name: "Saku", species: "kawaii", variant: "mochi", palette: "sakura", seed: 4 },
+  { id: "k", name: "Saku", species: "kawaii", variant: "marsh", palette: "sakura", seed: 4 },
 ];
 
 const world = (): World => {

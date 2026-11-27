@@ -138,13 +138,22 @@ describe("commands", () => {
     expect(view.posted.at(-1)).toEqual({ type: "settings", settings: expect.objectContaining({ environment: "strawberry-meadow" }) });
   });
 
-  it("can spawn a mochi kitten in the white (vanilla) colours", async () => {
+  it("dresses a pet up with the accessories its species can wear", async () => {
+    const { globalState } = boot();
+    await tick();
+    const pony = globalState.get<{ name: string }[]>("marshmeadow.pets.v1")![0]!;
+    fake.answers.push(pony.name, ["Tiara", "Little cape"]);
+    await run("dressUp");
+    expect(globalState.get<{ accessories: string[] }[]>("marshmeadow.pets.v1")![0]!.accessories).toEqual(["cape", "tiara"]);
+  });
+
+  it("can spawn a marsh kitten in the white (vanilla) colours", async () => {
     boot();
     await tick();
     const view = ready();
-    fake.answers.push("Kawaii friend", "mochi", "vanilla", "Vani");
+    fake.answers.push("Kawaii friend", "marsh", "vanilla", "Vani");
     await run("spawnPet");
     const last = view.posted.at(-1) as { pets: unknown[] };
-    expect(last.pets.at(-1)).toMatchObject({ species: "kawaii", variant: "mochi", palette: "vanilla", name: "Vani" });
+    expect(last.pets.at(-1)).toMatchObject({ species: "kawaii", variant: "marsh", palette: "vanilla", name: "Vani" });
   });
 });

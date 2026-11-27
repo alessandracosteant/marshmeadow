@@ -59,7 +59,7 @@ export const window = {
   },
   showQuickPick: async (items: { label: string }[]) => {
     const want = await answer();
-    return items.find((i) => i.label === want);
+    return Array.isArray(want) ? items.filter((i) => want.includes(i.label)) : items.find((i) => i.label === want);
   },
   showInputBox: answer,
   showWarningMessage: async (msg: string) => {

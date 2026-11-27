@@ -1,4 +1,5 @@
 /** Pet records, the export schema and random names. Shared by host and webview. */
+import { MAX_ACCESSORIES, accessoriesFor, defaultAccessories } from "../engine/accessories.ts";
 import { SPECIES_DEFS, type SpeciesId, speciesDef } from "../engine/pets/registry.ts";
 import { createRng, type Rng } from "../engine/rng.ts";
 
@@ -13,6 +14,8 @@ export interface PetRecord {
   palette: string;
   /** Seed for this pet's own random stream (behaviour, phase). */
   seed: number;
+  /** Dress-up accessory ids, in no particular order. */
+  accessories: string[];
 }
 
 export const NAME_MAX = 24;
@@ -21,7 +24,7 @@ const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object
 /** Returns the record if it is well-formed, otherwise null. */
 export function parsePet(x: unknown): PetRecord | null {
   if (!isObj(x)) return null;
-  const { id, name, species, variant, palette, seed } = x;
+  const { id, name, species, variant, palette, seed, accessories = [] } = x;
   if (typeof id !== "string" || !/^[a-z0-9-]{1,40}$/.test(id)) return null;
   if (typeof name !== "string" || name.trim().length === 0 || name.length > NAME_MAX) return null;
   const spec = typeof species === "string" ? speciesDef(species) : undefined;
@@ -29,7 +32,11 @@ export function parsePet(x: unknown): PetRecord | null {
   if (typeof variant !== "string" || !spec.variants.includes(variant)) return null;
   if (typeof palette !== "string" || !Object.hasOwn(spec.palettes, palette)) return null;
   if (typeof seed !== "number" || !Number.isInteger(seed)) return null;
-  return { id, name: name.trim(), species: species as Species, variant, palette, seed: seed | 0 };
+  const allowed = new Set(accessoriesFor(species as string).map((a) => a.id));
+  if (!Array.isArray(accessories) || accessories.length > MAX_ACCESSORIES) return null;
+  if (!accessories.every((a) => typeof a === "string" && allowed.has(a))) return null;
+  const outfit = [...new Set(accessories as string[])];
+  return { id, name: name.trim(), species: species as Species, variant, palette, seed: seed | 0, accessories: outfit };
 }
 
 // --- export / import ---------------------------------------------------
@@ -101,5 +108,13 @@ export function freshSeed(): number {
 }
 
 export function makePet(species: Species, variant: string, palette: string, name: string | undefined, rng: Rng = createRng(freshSeed())): PetRecord {
-  return { id: newPetId(rng), name: name?.trim() || randomName(rng), species, variant, palette, seed: Math.floor(rng.next() * 2 ** 31) };
+  return {
+    id: newPetId(rng),
+    name: name?.trim() || randomName(rng),
+    species,
+    variant,
+    palette,
+    seed: Math.floor(rng.next() * 2 ** 31),
+    accessories: defaultAccessories(species, variant),
+  };
 }

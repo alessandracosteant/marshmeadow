@@ -186,7 +186,7 @@ export function ponySprite(variant: PonyVariant): SpriteDef {
     parts,
     layers,
     rest: Object.fromEntries(layers.map((l) => [l, rest[l] as Placement])),
-    anchors: { head: { layer: "head", x: 5, y: 0 }, neck: { layer: "head", x: 1, y: 9 } },
+    anchors: { head: { layer: "head", x: 5, y: 0 }, neck: { layer: "head", x: 1, y: 10 }, eyes: { layer: "head", x: 6, y: 6 } },
     animations: animations(upper, variant),
   };
 }

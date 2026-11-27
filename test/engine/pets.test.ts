@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { ACCESSORIES, accessory, placeAccessory, sortAccessories } from "../../src/engine/accessories.ts";
+import { SLOTS } from "../../src/engine/sprite/types.ts";
 import { isIrreducible, period, validateModel } from "../../src/engine/behavior.ts";
-import { MOCHI_PALETTES, mochiSprite } from "../../src/engine/pets/mochi.ts";
+import { MARSH_PALETTES, marshSprite } from "../../src/engine/pets/marsh.ts";
 import { speciesDef } from "../../src/engine/pets/registry.ts";
 import { contrastRatio, hexToRgb } from "../../src/engine/color.ts";
 import { PONY_PALETTES, type PaletteSeed, seedPalette } from "../../src/engine/pets/palettes.ts";
@@ -34,8 +36,8 @@ describe("pony palettes", () => {
   });
 });
 
-describe("mochi kitten", () => {
-  const def = mochiSprite();
+describe("marsh kitten", () => {
+  const def = marshSprite();
 
   it("passes the sprite validator", () => {
     expect(validateSprite(def)).toEqual([]);
@@ -47,15 +49,34 @@ describe("mochi kitten", () => {
     for (const row of ears) expect(row.slice(5, w - 5)).toMatch(/^\.+$/);
   });
 
-  it.each(Object.entries(MOCHI_PALETTES))("%s: the outline stands out from the body (>= 3:1)", (_, seed: PaletteSeed) => {
+  it.each(Object.entries(MARSH_PALETTES))("%s: the outline stands out from the body (>= 3:1)", (_, seed: PaletteSeed) => {
     const p = seedPalette(seed, "soft");
     expect(contrastRatio(hexToRgb(p.o), hexToRgb(p.b))).toBeGreaterThanOrEqual(3);
   });
 
   it("has a valid, irreducible, aperiodic behaviour chain", () => {
-    const m = speciesDef("kawaii")!.behavior("mochi");
+    const m = speciesDef("kawaii")!.behavior("marsh");
     expect(validateModel(m)).toEqual([]);
     expect(isIrreducible(m.P)).toBe(true);
     expect(period(m.P)).toBe(1);
+  });
+});
+
+describe("accessories", () => {
+  it.each(ACCESSORIES.map((a) => [a.id, a] as const))("%s: valid slots, pivot inside its grid", (_, a) => {
+    for (const row of a.grid) for (const c of row) expect(c in SLOTS).toBe(true);
+    expect(a.grid[a.pivot.y]?.[a.pivot.x]).toBeDefined();
+  });
+
+  it("mirrors with the pet around the anchor", () => {
+    const bow = accessory("bow")!;
+    const right = placeAccessory(bow, { x: 10, y: 10 }, false);
+    const left = placeAccessory(bow, { x: 13, y: 10 }, true);
+    expect(left.grid).toEqual(right.grid.map((r) => [...r].reverse().join("")));
+    expect(left.x).toBe(13 - (7 - 1 - 3));
+  });
+
+  it("draws in z order, cape behind the bow, tiara last", () => {
+    expect(sortAccessories(["tiara", "bow", "cape", "pearls"]).map((a) => a.id)).toEqual(["cape", "pearls", "bow", "tiara"]);
   });
 });

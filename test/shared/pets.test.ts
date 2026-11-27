@@ -6,7 +6,7 @@ import { DEFAULT_SETTINGS, clampMaxPets, parseSettings } from "../../src/shared/
 
 const rng = () => createRng(42);
 const pet = (over: Partial<PetRecord> = {}): PetRecord => ({
-  id: "pet-1", name: "Mochi", species: "pony", variant: "winged", palette: "mint", seed: 7, ...over,
+  id: "pet-1", name: "Pipa", species: "pony", variant: "winged", palette: "mint", seed: 7, accessories: [], ...over,
 });
 
 describe("pet records", () => {
@@ -18,10 +18,20 @@ describe("pet records", () => {
     expect(parsePet(pet({ name: "x".repeat(25) }))).toBeNull();
     expect(parsePet(pet({ id: "../etc" }))).toBeNull();
     expect(parsePet({ ...pet(), species: "dragon" })).toBeNull();
-    expect(parsePet(pet({ species: "kawaii", variant: "mochi", palette: "vanilla" }))).not.toBeNull();
-    expect(parsePet(pet({ species: "kawaii", variant: "mochi", palette: "mint" }))).toBeNull();
+    expect(parsePet(pet({ species: "kawaii", variant: "marsh", palette: "vanilla" }))).not.toBeNull();
+    expect(parsePet(pet({ species: "kawaii", variant: "marsh", palette: "mint" }))).toBeNull();
     expect(parsePet(pet({ palette: "toString" }))).toBeNull();
+    expect(parsePet(pet({ accessories: ["crown-of-thorns"] }))).toBeNull();
+    expect(parsePet({ ...pet(), accessories: undefined })).toEqual(pet()); // records saved before dress-up
+    expect(parsePet(pet({ species: "kawaii", variant: "marsh", palette: "sakura", accessories: ["cape"] }))).toBeNull(); // capes are pony-only
+    expect(parsePet(pet({ accessories: ["bow", "bow"] }))?.accessories).toEqual(["bow"]);
     expect(parsePet("pony")).toBeNull();
+  });
+
+  it("gives new marsh kittens their pink bow, at the neck", () => {
+    const k = makePet("kawaii", "marsh", "vanilla", "Vani", rng());
+    expect(k.accessories).toEqual(["bow"]);
+    expect(makePet("pony", "trotter", "mint", "Pip", rng()).accessories).toEqual([]);
   });
 
   it("makes random soft names and unique ids", () => {

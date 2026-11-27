@@ -1,4 +1,4 @@
-import type { Frame, FrameOps, Grid, Point, SpriteDef } from "./types.ts";
+import { ANCHOR_NAMES, type AnchorName, type Frame, type FrameOps, type Grid, type Point, type SpriteDef } from "./types.ts";
 
 const at = (grid: Grid, x: number, y: number): string => grid[y]?.[x] ?? ".";
 
@@ -35,12 +35,13 @@ export function compose(def: SpriteDef, ops: FrameOps = {}): Frame {
     });
   }
 
-  const anchor = (key: "head" | "neck"): Point => {
+  const anchor = (key: AnchorName): Point => {
     const a = def.anchors[key];
     const o = origin[a.layer] ?? def.rest[a.layer] ?? { x: 0, y: 0 };
     return { x: o.x + a.x, y: o.y + a.y };
   };
-  return { grid: cells.map((r) => r.join("")), anchors: { head: anchor("head"), neck: anchor("neck") } };
+  const anchors = Object.fromEntries(ANCHOR_NAMES.map((k) => [k, anchor(k)])) as Record<AnchorName, Point>;
+  return { grid: cells.map((r) => r.join("")), anchors };
 }
 
 /**
@@ -68,7 +69,7 @@ export function flip(frame: Frame, size: number): Frame {
   const fx = (p: Point): Point => ({ x: size - 1 - p.x, y: p.y });
   return {
     grid: frame.grid.map((r) => [...r].reverse().join("")),
-    anchors: { head: fx(frame.anchors.head), neck: fx(frame.anchors.neck) },
+    anchors: Object.fromEntries(ANCHOR_NAMES.map((k) => [k, fx(frame.anchors[k])])) as Record<AnchorName, Point>,
   };
 }
 

@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { accessoriesFor } from "../engine/accessories.ts";
 import { createRng } from "../engine/rng.ts";
 import { NAME_MAX, type PetRecord, SPECIES, type Species, freshSeed, makePet, mergePets, parsePetExport, randomName, serializePets } from "../shared/pets.ts";
 import { ENVIRONMENTS, clampMaxPets } from "../shared/settings.ts";
@@ -70,6 +71,27 @@ export function registerCommands(context: vscode.ExtensionContext, store: PetSto
     if (n === 0) return;
     const ok = await vscode.window.showWarningMessage(`Remove all ${pets_(n)}?`, { modal: true }, "Remove all");
     if (ok === "Remove all") await store.set([]);
+  });
+
+  reg("dressUp", async () => {
+    const pets = store.all();
+    if (pets.length === 0) {
+      void vscode.window.showInformationMessage("There are no pets to dress up.");
+      return;
+    }
+    const who = await vscode.window.showQuickPick(
+      pets.map((p) => ({ label: p.name, description: describe(p), id: p.id })),
+      { title: "Dress up (1/2): who?" },
+    );
+    if (!who) return;
+    const pet = pets.find((p) => p.id === who.id);
+    if (!pet) return;
+    const picked = await vscode.window.showQuickPick(
+      accessoriesFor(pet.species).map((a) => ({ label: a.label, id: a.id, picked: pet.accessories.includes(a.id) })),
+      { title: `Dress up (2/2): what does ${pet.name} wear?`, canPickMany: true },
+    );
+    if (!picked) return;
+    await store.set(store.all().map((p) => (p.id === pet.id ? { ...p, accessories: picked.map((i) => i.id) } : p)));
   });
 
   reg("throwStar", () => views.send({ type: "throwStar" }));

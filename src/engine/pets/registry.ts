@@ -1,7 +1,7 @@
 /** Every species the engine knows: sprites, behaviour and palettes. */
 import type { BehaviorModel } from "../behavior.ts";
 import type { SpriteDef } from "../sprite/types.ts";
-import { KAWAII_VARIANTS, MOCHI_PALETTES, mochiBehavior, mochiSprite } from "./mochi.ts";
+import { KAWAII_VARIANTS, MARSH_PALETTES, marshBehavior, marshSprite } from "./marsh.ts";
 import type { PaletteSeed } from "./palettes.ts";
 import { PONY_PALETTES } from "./palettes.ts";
 import { PONY_EVENTS, PONY_VARIANTS, type PonyVariant, ponyBehavior, ponySprite } from "./pony.ts";
@@ -33,10 +33,10 @@ export const SPECIES_DEFS = {
   kawaii: {
     label: "Kawaii friend",
     variants: KAWAII_VARIANTS,
-    variantInfo: { mochi: "A round mochi kitten that loves naps" },
-    palettes: MOCHI_PALETTES,
-    sprite: () => mochiSprite(),
-    behavior: () => mochiBehavior(PONY_EVENTS),
+    variantInfo: { marsh: "A marshmallow kitten that loves naps" },
+    palettes: MARSH_PALETTES,
+    sprite: () => marshSprite(),
+    behavior: () => marshBehavior(PONY_EVENTS),
     winged: () => false,
     sparkles: () => false,
   },

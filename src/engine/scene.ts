@@ -6,9 +6,10 @@ import { FX_GRIDS, FX_PALETTES, STAR_GRID, STAR_PALETTE, type FxKind } from "./f
 import { particleAlpha } from "./physics/particles.ts";
 import { type OutlineStyle, seedPalette } from "./pets/palettes.ts";
 import { SPECIES_DEFS, speciesDef } from "./pets/registry.ts";
+import { placeAccessory, sortAccessories } from "./accessories.ts";
 import { compose, flip } from "./sprite/compose.ts";
 import type { Palette } from "./sprite/raster.ts";
-import type { Grid } from "./sprite/types.ts";
+import type { Frame, Grid } from "./sprite/types.ts";
 import { type PetActor, SPRITE, type World } from "./world.ts";
 
 export type ThemeKind = "day" | "night" | "hc-dark" | "hc-light";
@@ -26,7 +27,7 @@ export interface DrawItem {
   petId?: string;
 }
 
-const frameCache = new Map<string, Grid>();
+const frameCache = new Map<string, Frame>();
 const paletteCache = new Map<string, Palette>();
 
 /**
@@ -61,34 +62,58 @@ export function frameIndex(fps: number, frames: number, loop: boolean, t: number
 const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
 /** `alpha` interpolates between the previous and the current physics step. */
-export function petItem(pet: PetActor, world: World, theme: ThemeKind, alpha = 1): DrawItem {
+/** The pet and its accessories, in draw order (cape behind, the rest in front). */
+export function petItems(pet: PetActor, world: World, theme: ThemeKind, alpha = 1): DrawItem[] {
   const anim = pet.def.animations[pet.anim] ?? pet.def.animations["idle"];
   if (!anim) throw new Error(`${pet.def.id} has no idle animation`);
   const i = frameIndex(anim.fps, anim.frames.length, anim.loop, pet.animTime);
   const flipped = pet.facing < 0;
   const gridKey = `${pet.def.id}/${pet.anim}/${i}/${flipped ? "L" : "R"}`;
-  let grid = frameCache.get(gridKey);
-  if (!grid) {
+  let frame = frameCache.get(gridKey);
+  if (!frame) {
     const f = compose(pet.def, anim.frames[i]);
-    grid = flipped ? flip(f, pet.def.size).grid : f.grid;
-    frameCache.set(gridKey, grid);
+    frame = flipped ? flip(f, pet.def.size) : f;
+    frameCache.set(gridKey, frame);
   }
   const style = outlineStyle(theme);
-  return {
+  const x = lerp(pet.prevX, pet.x, alpha) - SPRITE / 2;
+  const y = world.groundY - SPRITE - lerp(pet.prevLift, pet.lift, alpha);
+  const body: DrawItem = {
     key: `${gridKey}/${pet.spec.palette}/${style}`,
-    grid,
+    grid: frame.grid,
     palette: petPalette(pet.spec.species, pet.spec.palette, style),
-    x: lerp(pet.prevX, pet.x, alpha) - SPRITE / 2,
-    y: world.groundY - SPRITE - lerp(pet.prevLift, pet.lift, alpha),
+    x,
+    y,
     alpha: 1,
     petId: pet.spec.id,
   };
+  const behind: DrawItem[] = [];
+  const front: DrawItem[] = [];
+  for (const a of sortAccessories(pet.spec.accessories ?? [])) {
+    const placed = placeAccessory(a, frame.anchors[a.anchor], flipped);
+    const item: DrawItem = {
+      key: `acc/${a.id}/${flipped ? "L" : "R"}`,
+      grid: placed.grid,
+      palette: a.palette,
+      x: x + placed.x,
+      y: y + placed.y,
+      alpha: 1,
+      petId: pet.spec.id,
+    };
+    (a.z < 0 ? behind : front).push(item);
+  }
+  return [...behind, body, ...front];
+}
+
+/** Just the pet's own sprite (no accessories). */
+export function petItem(pet: PetActor, world: World, theme: ThemeKind, alpha = 1): DrawItem {
+  return petItems(pet, world, theme, alpha).find((i) => !i.key.startsWith("acc/")) as DrawItem;
 }
 
 export function buildScene(world: World, theme: ThemeKind, alpha = 1): DrawItem[] {
   // Ground pets first, flyers on top; then the star; particles last.
   const pets = [...world.pets].sort((a, b) => a.altitude - b.altitude);
-  const items = pets.map((p) => petItem(p, world, theme, alpha));
+  const items = pets.flatMap((p) => petItems(p, world, theme, alpha));
   if (world.star) {
     const x = lerp(world.starPrev.x, world.star.pos.x, alpha);
     const y = lerp(world.starPrev.y, world.star.pos.y, alpha);

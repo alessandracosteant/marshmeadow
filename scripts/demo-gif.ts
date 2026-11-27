@@ -22,8 +22,8 @@ for (const theme of ["day", "night"] as ThemeKind[]) {
       { id: "a", name: "Mochi", species: "pony", variant: "trotter", palette: "strawberry", seed: 21 },
       { id: "b", name: "Luna", species: "pony", variant: "winged", palette: "mint", seed: 22 },
       { id: "c", name: "Pifi", species: "pony", variant: "horned", palette: "lemon", seed: 23 },
-      { id: "d", name: "Vani", species: "kawaii", variant: "mochi", palette: "vanilla", seed: 24 },
-      { id: "e", name: "Saku", species: "kawaii", variant: "mochi", palette: "sakura", seed: 25 },
+      { id: "d", name: "Vani", species: "kawaii", variant: "marsh", palette: "vanilla", seed: 24 },
+      { id: "e", name: "Saku", species: "kawaii", variant: "marsh", palette: "sakura", seed: 25 },
     ],
     { a: { x: 20, facing: 1 }, b: { x: 60, facing: -1 }, c: { x: 140, facing: -1 }, d: { x: 95, facing: 1 }, e: { x: 118, facing: -1 } },
   );

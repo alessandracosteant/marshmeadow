@@ -13,7 +13,15 @@ import { speciesDef } from "./pets/registry.ts";
 import { createRng, type Rng } from "./rng.ts";
 import type { SpriteDef } from "./sprite/types.ts";
 
-export interface PetSpec { id: string; name: string; species: string; variant: string; palette: string; seed: number }
+export interface PetSpec {
+  id: string;
+  name: string;
+  species: string;
+  variant: string;
+  palette: string;
+  seed: number;
+  accessories?: readonly string[];
+}
 export type ParticleMode = "full" | "reduced" | "off";
 
 export const SPRITE = 24;
@@ -253,9 +261,7 @@ export class World {
     this.pets = specs.map((s) => {
       const existing = old.get(s.id);
       if (existing && existing.spec.species === s.species && existing.spec.variant === s.variant) {
-        if (existing.spec.name !== s.name || existing.spec.palette !== s.palette) {
-          Object.assign(existing.spec, { name: s.name, palette: s.palette });
-        }
+        Object.assign(existing.spec, { name: s.name, palette: s.palette, accessories: s.accessories ?? [] });
         return existing;
       }
       const pos = positions[s.id];

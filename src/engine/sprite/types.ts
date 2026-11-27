@@ -59,11 +59,15 @@ export interface SpriteDef {
   /** Layer names in draw order, back to front. */
   layers: readonly string[];
   rest: Readonly<Record<string, Placement>>;
-  anchors: Readonly<Record<"head" | "neck", AnchorDef>>;
+  anchors: Readonly<Record<AnchorName, AnchorDef>>;
   animations: Readonly<Record<string, Animation>>;
 }
 
+/** Where accessories attach: top of the head, the neck, between the eyes. */
+export const ANCHOR_NAMES = ["head", "neck", "eyes"] as const;
+export type AnchorName = (typeof ANCHOR_NAMES)[number];
+
 export interface Frame {
   grid: Grid;
-  anchors: Record<"head" | "neck", Point>;
+  anchors: Record<AnchorName, Point>;
 }
