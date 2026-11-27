@@ -21,7 +21,7 @@ _Last updated: 2026-11-28_
 
 ## Next (user)
 
-- Create the public GitHub repo, then add `repository`/`bugs`/`homepage` to package.json (enables README images on the Marketplace), create the labels, push. Claude could not check git credentials here (permission denied).
+- Public on GitHub since 2026-11-28: https://github.com/alessandracosteant/marshmeadow (`repository` set; README images resolve on the Marketplace). Still to do on GitHub: labels from `.github/labels.yml`, topics.
 - First release by hand: upload the `.vsix` on the Marketplace publisher page; Open VSX namespace and token.
 
 ## Open items
