@@ -3,7 +3,7 @@ import { ACCESSORIES, accessory, placeAccessory, sortAccessories } from "../../s
 import { SLOTS } from "../../src/engine/sprite/types.ts";
 import { isIrreducible, period, validateModel } from "../../src/engine/behavior.ts";
 import { MARSH_PALETTES, marshSprite } from "../../src/engine/pets/marsh.ts";
-import { speciesDef } from "../../src/engine/pets/registry.ts";
+import { SPECIES_DEFS, speciesDef } from "../../src/engine/pets/registry.ts";
 import { contrastRatio, hexToRgb } from "../../src/engine/color.ts";
 import { PONY_PALETTES, type PaletteSeed, seedPalette } from "../../src/engine/pets/palettes.ts";
 import { PONY_VARIANTS, ponySprite } from "../../src/engine/pets/pony.ts";
@@ -78,5 +78,25 @@ describe("accessories", () => {
 
   it("draws in z order, cape behind the bow, tiara last", () => {
     expect(sortAccessories(["tiara", "bow", "cape", "pearls"]).map((a) => a.id)).toEqual(["cape", "pearls", "bow", "tiara"]);
+  });
+});
+
+describe.each(Object.entries(SPECIES_DEFS))("species %s", (species, def) => {
+  it.each([...def.variants])("%s: valid sprite, chain, and a fly state only for floaters", (variant) => {
+    const sprite = def.sprite(variant);
+    expect(validateSprite(sprite)).toEqual([]);
+    const m = def.behavior(variant);
+    expect(validateModel(m)).toEqual([]);
+    expect(isIrreducible(m.P)).toBe(true);
+    expect(period(m.P)).toBe(1);
+    for (const s of m.states) expect(sprite.animations).toHaveProperty(s);
+    expect("fly" in sprite.animations).toBe(def.winged(variant));
+  });
+
+  it.each(Object.keys(def.palettes))("%s palette: outline >= 3:1 on the body, in both styles", (name) => {
+    for (const style of ["soft", "ink"] as const) {
+      const p = seedPalette((def.palettes as Record<string, PaletteSeed>)[name]!, style);
+      expect(contrastRatio(hexToRgb(p.o), hexToRgb(p.b))).toBeGreaterThanOrEqual(3);
+    }
   });
 });

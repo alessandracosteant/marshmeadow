@@ -1,7 +1,9 @@
 /** Every species the engine knows: sprites, behaviour and palettes. */
 import type { BehaviorModel } from "../behavior.ts";
 import type { SpriteDef } from "../sprite/types.ts";
-import { KAWAII_VARIANTS, MARSH_PALETTES, marshBehavior, marshSprite } from "./marsh.ts";
+import { bunSprite, puffSprite } from "./kawaii.ts";
+import { MARSH_PALETTES, marshBehavior, marshSprite } from "./marsh.ts";
+import { ROYAL_PALETTES, ROYAL_VARIANTS, pupSprite, royalKittenSprite } from "./royal.ts";
 import type { PaletteSeed } from "./palettes.ts";
 import { PONY_PALETTES } from "./palettes.ts";
 import { PONY_EVENTS, PONY_VARIANTS, type PonyVariant, ponyBehavior, ponySprite } from "./pony.ts";
@@ -32,13 +34,27 @@ export const SPECIES_DEFS = {
   },
   kawaii: {
     label: "Kawaii friend",
-    variants: KAWAII_VARIANTS,
-    variantInfo: { marsh: "A marshmallow kitten that loves naps" },
+    variants: ["marsh", "bun", "puff"],
+    variantInfo: {
+      marsh: "A marshmallow kitten that loves naps",
+      bun: "A lop-eared bunny with a heart-shaped tail",
+      puff: "A cloud-wool lamb that floats",
+    },
     palettes: MARSH_PALETTES,
-    sprite: () => marshSprite(),
-    behavior: () => marshBehavior(PONY_EVENTS),
-    winged: () => false,
+    sprite: (v) => (v === "bun" ? bunSprite() : v === "puff" ? puffSprite() : marshSprite()),
+    behavior: (v) => (v === "puff" ? ponyBehavior("winged") : v === "bun" ? ponyBehavior("trotter") : marshBehavior(PONY_EVENTS)),
+    winged: (v) => v === "puff",
     sparkles: () => false,
+  },
+  royal: {
+    label: "Palace pet",
+    variants: ROYAL_VARIANTS,
+    variantInfo: { kitten: "A long-haired kitten with a fluffy ruff", pup: "A toy pup with long feathered ears" },
+    palettes: ROYAL_PALETTES,
+    sprite: (v) => (v === "pup" ? pupSprite() : royalKittenSprite()),
+    behavior: (v) => (v === "pup" ? ponyBehavior("trotter") : marshBehavior(PONY_EVENTS)),
+    winged: () => false,
+    sparkles: () => true,
   },
 } as const satisfies Record<string, SpeciesDef>;
 
