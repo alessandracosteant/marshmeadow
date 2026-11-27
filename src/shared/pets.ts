@@ -61,7 +61,7 @@ export function parsePetExport(text: string): ImportResult {
     return { ok: false, error: "The file is not valid JSON." };
   }
   if (!isObj(doc) || doc["format"] !== EXPORT_FORMAT) return { ok: false, error: "This is not a Marshmeadow pets file." };
-  if (doc["version"] !== EXPORT_VERSION) return { ok: false, error: `Unsupported file version ${String(doc["version"])}.` };
+  if (doc["version"] !== EXPORT_VERSION) return { ok: false, error: "This file was made by a newer version of Marshmeadow." };
   if (!Array.isArray(doc["pets"])) return { ok: false, error: "The file has no pet list." };
   const pets: PetRecord[] = [];
   let skipped = 0;

@@ -56,7 +56,7 @@ describe("export / import", () => {
   it("explains what is wrong with a bad file", () => {
     expect(parsePetExport("{")).toMatchObject({ ok: false, error: expect.stringMatching(/JSON/) });
     expect(parsePetExport('{"format":"other"}')).toMatchObject({ ok: false });
-    expect(parsePetExport('{"format":"marshmeadow-pets","version":2,"pets":[]}')).toMatchObject({ ok: false, error: expect.stringMatching(/version 2/) });
+    expect(parsePetExport('{"format":"marshmeadow-pets","version":2,"pets":[]}')).toMatchObject({ ok: false, error: expect.stringMatching(/newer version/) });
   });
 
   it("skips broken pets but keeps the good ones", () => {

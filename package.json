@@ -1,7 +1,7 @@
 {
   "name": "marshmeadow",
-  "displayName": "Marshmeadow Pets",
-  "description": "Original pastel pixel pets that live in your editor.",
+  "displayName": "%displayName%",
+  "description": "%description%",
   "version": "0.0.0",
   "private": true,
   "publisher": "alessandracosteant",
@@ -28,64 +28,64 @@
     "commands": [
       {
         "command": "marshmeadow.start",
-        "title": "Start",
-        "category": "Marshmeadow",
+        "title": "%command.start%",
+        "category": "%category%",
         "icon": "$(heart)"
       },
       {
         "command": "marshmeadow.spawnPet",
-        "title": "Spawn Pet",
-        "category": "Marshmeadow",
+        "title": "%command.spawnPet%",
+        "category": "%category%",
         "icon": "$(add)"
       },
       {
         "command": "marshmeadow.removePet",
-        "title": "Remove Pet",
-        "category": "Marshmeadow",
+        "title": "%command.removePet%",
+        "category": "%category%",
         "icon": "$(trash)"
       },
       {
         "command": "marshmeadow.removeAllPets",
-        "title": "Remove All Pets",
-        "category": "Marshmeadow"
+        "title": "%command.removeAllPets%",
+        "category": "%category%"
       },
       {
         "command": "marshmeadow.dressUp",
-        "title": "Dress Up",
-        "category": "Marshmeadow",
+        "title": "%command.dressUp%",
+        "category": "%category%",
         "icon": "$(sparkle)"
       },
       {
         "command": "marshmeadow.pamper",
-        "title": "Pamper",
-        "category": "Marshmeadow",
+        "title": "%command.pamper%",
+        "category": "%category%",
         "icon": "$(heart)"
       },
       {
         "command": "marshmeadow.throwStar",
-        "title": "Throw Star",
-        "category": "Marshmeadow",
+        "title": "%command.throwStar%",
+        "category": "%category%",
         "icon": "$(star-full)"
       },
       {
         "command": "marshmeadow.rollCall",
-        "title": "Roll Call",
-        "category": "Marshmeadow"
+        "title": "%command.rollCall%",
+        "category": "%category%"
       },
       {
         "command": "marshmeadow.exportPets",
-        "title": "Export Pets",
-        "category": "Marshmeadow"
+        "title": "%command.exportPets%",
+        "category": "%category%"
       },
       {
         "command": "marshmeadow.importPets",
-        "title": "Import Pets",
-        "category": "Marshmeadow"
+        "title": "%command.importPets%",
+        "category": "%category%"
       },
       {
         "command": "marshmeadow.changeEnvironment",
-        "title": "Change Environment",
-        "category": "Marshmeadow"
+        "title": "%command.changeEnvironment%",
+        "category": "%category%"
       }
     ],
     "menus": {
@@ -131,7 +131,7 @@
       "panel": [
         {
           "id": "marshmeadow-panel",
-          "title": "Marshmeadow",
+          "title": "%view.name%",
           "icon": "media/view-icon.svg"
         }
       ]
@@ -141,7 +141,7 @@
         {
           "type": "webview",
           "id": "marshmeadow.explorerView",
-          "name": "Marshmeadow",
+          "name": "%view.name%",
           "icon": "media/view-icon.svg",
           "when": "config.marshmeadow.position == 'explorer'"
         }
@@ -150,14 +150,14 @@
         {
           "type": "webview",
           "id": "marshmeadow.panelView",
-          "name": "Marshmeadow",
+          "name": "%view.name%",
           "icon": "media/view-icon.svg",
           "when": "config.marshmeadow.position == 'panel'"
         }
       ]
     },
     "configuration": {
-      "title": "Marshmeadow Pets",
+      "title": "%config.title%",
       "properties": {
         "marshmeadow.environment": {
           "type": "string",
@@ -169,14 +169,14 @@
             "starlight-dream"
           ],
           "enumDescriptions": [
-            "Follow the colour theme: sugar-castle on light themes, starlight-dream on dark ones",
-            "A pink sugar kingdom with a rainbow, a candy castle and frosting hills",
-            "A strawberry meadow with mint hills",
-            "A fluffy cloud floor among pastel cloud banks",
-            "A lavender dreamscape with a crescent moon and glowing mushrooms"
+            "%config.environment.0%",
+            "%config.environment.1%",
+            "%config.environment.2%",
+            "%config.environment.3%",
+            "%config.environment.4%"
           ],
           "default": "auto",
-          "description": "Where your pets live. Day or night follows the colour theme."
+          "description": "%config.environment%"
         },
         "marshmeadow.petSize": {
           "type": "string",
@@ -186,7 +186,7 @@
             "large"
           ],
           "default": "medium",
-          "description": "How big the pets are drawn."
+          "description": "%config.petSize%"
         },
         "marshmeadow.position": {
           "type": "string",
@@ -195,7 +195,7 @@
             "panel"
           ],
           "default": "explorer",
-          "description": "Show the pets in the Explorer or in the Panel."
+          "description": "%config.position%"
         },
         "marshmeadow.particles": {
           "type": "string",
@@ -205,31 +205,31 @@
             "off"
           ],
           "default": "full",
-          "description": "Hearts, sparkles and trails. Reduced motion settings also reduce them."
+          "description": "%config.particles%"
         },
         "marshmeadow.maxPets": {
           "type": "integer",
           "minimum": 1,
           "maximum": 30,
           "default": 10,
-          "description": "The most pets you can have at once."
+          "description": "%config.maxPets%"
         },
         "marshmeadow.reactions.onSave": {
           "type": "boolean",
           "default": true,
-          "description": "A pet does a happy little dance when you save a file."
+          "description": "%config.reactions.onSave%"
         },
         "marshmeadow.reactions.onErrorsCleared": {
           "type": "boolean",
           "default": true,
-          "description": "A rainbow appears when the number of errors goes back to zero."
+          "description": "%config.reactions.onErrorsCleared%"
         },
         "marshmeadow.breakReminderMinutes": {
           "type": "integer",
           "default": 0,
           "minimum": 0,
           "maximum": 240,
-          "description": "Every this many minutes a pet gently suggests a stretch. 0 turns it off."
+          "description": "%config.breakReminderMinutes%"
         }
       }
     }
@@ -252,5 +252,6 @@
     "esbuild": "0.28.2",
     "typescript": "6.0.3",
     "vitest": "5.1.2"
-  }
+  },
+  "l10n": "./l10n"
 }
