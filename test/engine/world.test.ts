@@ -1,0 +1,132 @@
+import { describe, expect, it } from "vitest";
+import { renderMeadow } from "../../src/engine/env/meadow.ts";
+import { renderSoftware } from "../../src/engine/render/soft.ts";
+import { buildScene, frameIndex, hitTest } from "../../src/engine/scene.ts";
+import { type PetSpec, SPRITE, World } from "../../src/engine/world.ts";
+
+const specs: PetSpec[] = [
+  { id: "a", name: "Mochi", species: "pony", variant: "trotter", palette: "strawberry", seed: 1 },
+  { id: "b", name: "Luna", species: "pony", variant: "winged", palette: "mint", seed: 2 },
+  { id: "c", name: "Pifi", species: "pony", variant: "horned", palette: "lemon", seed: 3 },
+];
+
+const world = (): World => {
+  const w = new World(160, 60, 5);
+  w.sync(specs, { a: { x: 30, facing: 1 }, b: { x: 80, facing: -1 }, c: { x: 130, facing: 1 } });
+  return w;
+};
+
+describe("world", () => {
+  it("keeps pets inside the view and on or above the ground for 10 minutes", () => {
+    const w = world();
+    for (let i = 0; i < 60 * 600; i++) {
+      w.step(1 / 60);
+      if (i % 600 === 0) w.throwStar();
+      for (const p of w.pets) {
+        expect(p.x).toBeGreaterThanOrEqual(SPRITE / 2);
+        expect(p.x).toBeLessThanOrEqual(w.width - SPRITE / 2);
+        expect(p.altitude).toBeGreaterThanOrEqual(0);
+        expect(w.groundY - SPRITE - p.altitude - p.hopOffset).toBeGreaterThanOrEqual(-1e-9);
+      }
+    }
+  });
+
+  it("chases a thrown star until someone catches it or it fades", () => {
+    const w = world();
+    w.throwStar();
+    expect(w.pets.every((p) => p.machine.state === "chase")).toBe(true);
+    let t = 0;
+    while (w.star && t < 15) {
+      w.step(1 / 60);
+      t += 1 / 60;
+    }
+    expect(w.star).toBeNull();
+    w.step(1 / 60);
+    expect(w.pets.some((p) => p.machine.state === "chase")).toBe(false);
+  });
+
+  it("keeps existing pets (and their positions) when syncing", () => {
+    const w = world();
+    const luna = w.pets[1];
+    w.sync([specs[1]!]);
+    expect(w.pets).toEqual([luna]);
+    w.sync([...specs, { ...specs[0]!, id: "d" }]);
+    expect(w.pets).toHaveLength(4);
+    expect(w.pets[1]).toBe(luna);
+  });
+
+  it("hops with hearts when poked", () => {
+    const w = world();
+    w.pets[0]!.poke(w);
+    w.step(1 / 60);
+    expect(w.pets[0]!.machine.state).toBe("hop");
+    expect(w.fx.active).toBeGreaterThan(0);
+  });
+
+  it("spawns no particles when particles are off", () => {
+    const w = world();
+    w.particles = "off";
+    w.pets[0]!.poke(w);
+    w.throwStar();
+    for (let i = 0; i < 600; i++) w.step(1 / 60);
+    expect(w.fx.active).toBe(0);
+  });
+});
+
+describe("scene", () => {
+  it("loops or holds animation frames", () => {
+    expect(frameIndex(4, 8, true, 2.3)).toBe(1);
+    expect(frameIndex(10, 5, false, 3)).toBe(4);
+  });
+
+  it("hit-tests opaque pixels only, and honours flipping", () => {
+    const w = world();
+    const items = buildScene(w, "day");
+    const a = items.find((i) => i.petId === "a")!;
+    const row = a.grid.findIndex((r) => r.includes("b"));
+    const col = a.grid[row]!.indexOf("b");
+    expect(hitTest(items, a.x + col + 0.5, a.y + row + 0.5)).toBe("a");
+    expect(hitTest(items, a.x + 0.5, a.y + 0.5)).toBeNull(); // top-left corner is transparent
+    const b = items.find((i) => i.petId === "b")!;
+    expect(b.grid).not.toEqual(a.grid); // facing left: mirrored frame
+  });
+
+  it("draws flyers above ground pets and particles last", () => {
+    const w = world();
+    w.pets[0]!.poke(w);
+    w.pets[1]!.altitude = 10;
+    const items = buildScene(w, "day");
+    expect(items.findIndex((i) => i.petId === "b")).toBe(2);
+    expect(items.at(-1)?.key.startsWith("fx")).toBe(true);
+  });
+});
+
+describe("meadow and software renderer", () => {
+  it("renders deterministic, fully opaque backgrounds, different by day and night", () => {
+    const day = renderMeadow(100, 50, 46, "day", 3);
+    expect(renderMeadow(100, 50, 46, "day", 3).data).toEqual(day.data);
+    expect(day.data.every((v, i) => i % 4 !== 3 || v === 255)).toBe(true);
+    expect(renderMeadow(100, 50, 46, "night", 3).data).not.toEqual(day.data);
+  });
+
+  it("uses only two colours in high contrast", () => {
+    const hc = renderMeadow(40, 20, 16, "hc-dark");
+    const colours = new Set<number>();
+    for (let i = 0; i < hc.data.length; i += 4) colours.add((hc.data[i]! << 16) | (hc.data[i + 1]! << 8) | hc.data[i + 2]!);
+    expect(colours).toEqual(new Set([0x000000, 0xffffff]));
+  });
+
+  it("dithers transparency instead of inventing new colours", () => {
+    const w = world();
+    w.pets[0]!.poke(w);
+    w.step(0.5);
+    const bg = renderMeadow(w.width, w.height, w.groundY, "day");
+    const items = buildScene(w, "day");
+    const allowed = new Set<string>();
+    const hex = (r: number, g: number, b: number): string => `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+    for (let i = 0; i < bg.data.length; i += 4) allowed.add(hex(bg.data[i]!, bg.data[i + 1]!, bg.data[i + 2]!));
+    for (const it of items) Object.values(it.palette).forEach((c) => allowed.add(c));
+    const img = renderSoftware(bg, items, 2);
+    for (let i = 0; i < img.data.length; i += 4) expect(allowed.has(hex(img.data[i]!, img.data[i + 1]!, img.data[i + 2]!))).toBe(true);
+  });
+});

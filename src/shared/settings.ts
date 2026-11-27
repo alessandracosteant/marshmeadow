@@ -1,0 +1,34 @@
+/** `marshmeadow.*` settings as the webview sees them. */
+export const ENVIRONMENTS = ["auto", "strawberry-meadow"] as const;
+export type Environment = (typeof ENVIRONMENTS)[number];
+export const PET_SIZES = { small: 2, medium: 3, large: 4 } as const;
+export type PetSize = keyof typeof PET_SIZES;
+export const PARTICLE_MODES = ["full", "reduced", "off"] as const;
+export type ParticleMode = (typeof PARTICLE_MODES)[number];
+export const POSITIONS = ["explorer", "panel"] as const;
+
+export interface ViewSettings {
+  environment: Environment;
+  petSize: PetSize;
+  particles: ParticleMode;
+}
+
+export const DEFAULT_SETTINGS: ViewSettings = { environment: "auto", petSize: "medium", particles: "full" };
+export const DEFAULT_MAX_PETS = 10;
+export const MAX_PETS_LIMIT = 30;
+
+const oneOf = <T extends string>(xs: readonly T[], x: unknown, fallback: T): T =>
+  typeof x === "string" && (xs as readonly string[]).includes(x) ? (x as T) : fallback;
+
+export function parseSettings(x: unknown): ViewSettings {
+  const o = typeof x === "object" && x !== null ? (x as Record<string, unknown>) : {};
+  return {
+    environment: oneOf(ENVIRONMENTS, o["environment"], DEFAULT_SETTINGS.environment),
+    petSize: oneOf(Object.keys(PET_SIZES) as PetSize[], o["petSize"], DEFAULT_SETTINGS.petSize),
+    particles: oneOf(PARTICLE_MODES, o["particles"], DEFAULT_SETTINGS.particles),
+  };
+}
+
+export function clampMaxPets(x: unknown): number {
+  return typeof x === "number" && Number.isFinite(x) ? Math.min(MAX_PETS_LIMIT, Math.max(1, Math.floor(x))) : DEFAULT_MAX_PETS;
+}
