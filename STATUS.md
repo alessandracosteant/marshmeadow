@@ -18,8 +18,7 @@ _Last updated: 2026-11-27_
 
 ## Decisions
 - 24×24 frames. In-frame motion is downward only; the jump height comes from physics.
-- Steering uses a reaction time τ = 0.1 s (no overshoot when τ ≤ R/(4·v_max)).
-- Rainbow C = 0.07: the weakest hue (blue) limits the constant chroma.
+- Steering reaction τ = 0.1 s (no overshoot if τ ≤ R/(4·v_max)); rainbow C = 0.07 (blue limits it).
 
 - Post-checkpoint polish: 2×3 eyes, 2 px cheeks, accent-coloured hooves, mane glints, warm outline for `peach`; blink now only touches parts with eyes.
 
@@ -28,5 +27,4 @@ Start with the host/webview skeleton (two esbuild bundles, message union), then 
 
 ## Open items
 - Commits `c0cf67a` and `ce234ae` contain `Co-Authored-By`: rewriting them needs the user's ok before any push.
-- The pink and peach anchors are slightly out of gamut (gamut-mapped to C 0.072 and 0.075).
 - Phase 3: compare the pink "mochi kitten" with existing sticker characters. GitHub repo name not decided.
