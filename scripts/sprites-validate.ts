@@ -22,11 +22,14 @@ for (const [species, def] of Object.entries(SPECIES_DEFS)) {
     if (!ALLOWED_LICENSES.includes(sprite.license)) {
       problems.push(`${species}/${variant}: license "${sprite.license}" is not one of ${ALLOWED_LICENSES.join(", ")}`);
     }
-    if (/claude|anonymous|unknown/i.test(sprite.author)) problems.push(`${species}/${variant}: author "${sprite.author}" is not a real credit`);
+    if (/claude|anonymous|unknown/i.test(sprite.author))
+      problems.push(`${species}/${variant}: author "${sprite.author}" is not a real credit`);
   }
 }
 for (const a of ACCESSORIES) {
-  a.grid.forEach((row, y) => [...row].forEach((c, x) => c in SLOTS || problems.push(`accessory ${a.id}: unknown slot "${c}" at (${x}, ${y})`)));
+  a.grid.forEach((row, y) =>
+    [...row].forEach((c, x) => c in SLOTS || problems.push(`accessory ${a.id}: unknown slot "${c}" at (${x}, ${y})`)),
+  );
   if (a.grid[a.pivot.y]?.[a.pivot.x] === undefined) problems.push(`accessory ${a.id}: pivot outside its grid`);
 }
 

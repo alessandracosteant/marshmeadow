@@ -101,9 +101,11 @@ describe("sprites", () => {
 
 describe("behaviour", () => {
   /** A random strictly positive stochastic matrix: irreducible and aperiodic by construction. */
-  const chain = fc.integer({ min: 2, max: 6 }).chain((n) =>
-    fc.array(fc.array(fc.double({ min: 0.01, max: 1, noNaN: true }), { minLength: n, maxLength: n }), { minLength: n, maxLength: n }),
-  );
+  const chain = fc
+    .integer({ min: 2, max: 6 })
+    .chain((n) =>
+      fc.array(fc.array(fc.double({ min: 0.01, max: 1, noNaN: true }), { minLength: n, maxLength: n }), { minLength: n, maxLength: n }),
+    );
   const stochastic = (rows: number[][]): number[][] => rows.map((r) => r.map((x) => x / r.reduce((a, b) => a + b, 0)));
 
   it("rows sum to 1, pi is stationary (pi P = pi) and sums to 1", () => {
@@ -194,7 +196,7 @@ describe("export / import and messages", () => {
       fc.property(fc.anything(), (x) => {
         expect(() => parseHostMessage(x)).not.toThrow();
         expect(() => parseWebviewMessage(x)).not.toThrow();
-        expect(() => parsePetExport(typeof x === "string" ? x : JSON.stringify(x) ?? "null")).not.toThrow();
+        expect(() => parsePetExport(typeof x === "string" ? x : (JSON.stringify(x) ?? "null"))).not.toThrow();
       }),
       RUNS,
     );
