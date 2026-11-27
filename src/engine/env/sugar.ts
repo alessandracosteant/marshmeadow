@@ -113,21 +113,6 @@ export function renderSugarCastle(width: number, height: number, groundY: number
       }
   }
 
-  // Cotton-candy clouds (by day), drawn over the rainbow's feet.
-  if (!night) {
-    const n = Math.max(2, Math.floor(width / 60));
-    for (let i = 0; i < n; i++) {
-      const ccx = Math.floor(((i + 0.5) * width) / n + rng.range(-10, 10));
-      const ccy = rng.int(5, Math.max(6, Math.floor(horizon * 0.4)));
-      const puffs = [[-5, 1, 3], [0, -1, 4], [5, 0, 3], [9, 2, 2]] as const;
-      for (let y = -6; y <= 4; y++)
-        for (let x = -9; x <= 12; x++) {
-          if (y > 3 || !puffs.some(([px, py, r]) => (x - px) ** 2 + (y - py) ** 2 <= r * r)) continue;
-          put(ccx + x, ccy + y, col(y >= 2 ? "cloudShade" : "cloud"));
-        }
-    }
-  }
-
   // Sugar castle on the right.
   const castleW = 34;
   const cx0 = width - castleW - Math.max(4, Math.floor(width * 0.06));

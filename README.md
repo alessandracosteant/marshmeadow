@@ -13,7 +13,7 @@ Original pastel pixel pets that live in your editor: ponies and mochi kittens th
 ## Settings
 | Setting | Values | Default |
 |---|---|---|
-| `marshmeadow.environment` | `auto`, `sugar-castle`, `strawberry-meadow` | `auto` |
+| `marshmeadow.environment` | `auto`, `sugar-castle`, `strawberry-meadow`, `cotton-candy-sky`, `starlight-dream` | `auto` |
 | `marshmeadow.petSize` | `small`, `medium`, `large` | `medium` |
 | `marshmeadow.position` | `explorer`, `panel` | `explorer` |
 | `marshmeadow.particles` | `full`, `reduced`, `off` | `full` |

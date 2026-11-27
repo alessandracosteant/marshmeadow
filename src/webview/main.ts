@@ -4,6 +4,7 @@
  * hidden. The extension host only sends pets, settings and commands.
  */
 import { renderEnvironment, resolveEnvironment } from "../engine/env/index.ts";
+import { parallaxItems } from "../engine/env/parallax.ts";
 import { FixedTimestep } from "../engine/physics/timestep.ts";
 import { type DrawItem, type ThemeKind, buildScene, deviceScale, hitTest } from "../engine/scene.ts";
 import { rasterize } from "../engine/sprite/raster.ts";
@@ -136,10 +137,12 @@ function sprite(item: DrawItem): HTMLCanvasElement {
 
 function draw(alpha: number): void {
   ctx.imageSmoothingEnabled = false;
-  if (!background) background = toCanvas(renderEnvironment(resolveEnvironment(settings.environment), world.width, world.height, world.groundY, theme, 7));
+  const env = resolveEnvironment(settings.environment, theme);
+  if (!background) background = toCanvas(renderEnvironment(env, world.width, world.height, world.groundY, theme, 7));
   ctx.drawImage(background, 0, 0, world.width * k, world.height * k);
   items = buildScene(world, theme, alpha);
-  for (const it of items) {
+  const backdrop = parallaxItems(env, theme, world.width, world.groundY - 8, world.time, world.reducedMotion);
+  for (const it of [...backdrop, ...items]) {
     ctx.globalAlpha = it.alpha;
     ctx.drawImage(sprite(it), Math.round(it.x * k), Math.round(it.y * k));
   }

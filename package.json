@@ -138,12 +138,16 @@
           "enum": [
             "auto",
             "sugar-castle",
-            "strawberry-meadow"
+            "strawberry-meadow",
+            "cotton-candy-sky",
+            "starlight-dream"
           ],
           "enumDescriptions": [
-            "The default world (sugar-castle for now)",
+            "Follow the colour theme: sugar-castle on light themes, starlight-dream on dark ones",
             "A pink sugar kingdom with a rainbow, a candy castle and frosting hills",
-            "A strawberry meadow with mint hills"
+            "A strawberry meadow with mint hills",
+            "A fluffy cloud floor among pastel cloud banks",
+            "A lavender dreamscape with a crescent moon and glowing mushrooms"
           ],
           "default": "auto",
           "description": "Where your pets live. Day or night follows the colour theme."

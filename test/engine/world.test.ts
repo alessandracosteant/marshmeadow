@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ENVIRONMENT_IDS, renderEnvironment, resolveEnvironment } from "../../src/engine/env/index.ts";
+import { DRIFT_SPEED, driftX, parallaxItems } from "../../src/engine/env/parallax.ts";
 import { renderMeadow } from "../../src/engine/env/meadow.ts";
 import { renderSoftware } from "../../src/engine/render/soft.ts";
 import { buildScene, deviceScale, frameIndex, hitTest } from "../../src/engine/scene.ts";
@@ -139,9 +140,30 @@ describe("meadow and software renderer", () => {
     expect(renderEnvironment(id, 120, 60, 56, "night", 3).data).not.toEqual(day.data);
   });
 
-  it("resolves auto and unknown names to the default world", () => {
-    expect(resolveEnvironment("auto")).toBe("sugar-castle");
-    expect(resolveEnvironment("strawberry-meadow")).toBe("strawberry-meadow");
+  it("resolves auto by theme: sugar castle when light, starlight dream when dark", () => {
+    expect(resolveEnvironment("auto", "day")).toBe("sugar-castle");
+    expect(resolveEnvironment("auto", "night")).toBe("starlight-dream");
+    expect(resolveEnvironment("auto", "hc-dark")).toBe("starlight-dream");
+    expect(resolveEnvironment("strawberry-meadow", "night")).toBe("strawberry-meadow");
+  });
+
+  it("drifts parallax layers at v/z and wraps them around the view", () => {
+    // Depth 3 moves twice as fast as depth 6.
+    const a = driftX(10, 3, 1, 200, 15) - driftX(10, 3, 0, 200, 15);
+    const b = driftX(10, 6, 1, 200, 15) - driftX(10, 6, 0, 200, 15);
+    expect(a).toBeCloseTo(DRIFT_SPEED / 3, 9);
+    expect(b).toBeCloseTo(DRIFT_SPEED / 6, 9);
+    for (let t = 0; t < 500; t += 7) {
+      const x = driftX(10, 2, t, 200, 15);
+      expect(x).toBeGreaterThanOrEqual(-15);
+      expect(x).toBeLessThan(200);
+    }
+  });
+
+  it("keeps parallax still under reduced motion, and draws far layers first", () => {
+    const at = (t: number) => parallaxItems("cotton-candy-sky", "day", 160, 50, t, true).map((i) => i.x);
+    expect(at(0)).toEqual(at(30));
+    expect(parallaxItems("cotton-candy-sky", "hc-dark", 160, 50, 0, false)).toEqual([]);
   });
 
   it.each(ENVIRONMENT_IDS)("%s uses only two colours in high contrast", (id) => {

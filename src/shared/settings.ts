@@ -1,5 +1,5 @@
 /** `marshmeadow.*` settings as the webview sees them. */
-export const ENVIRONMENTS = ["auto", "sugar-castle", "strawberry-meadow"] as const;
+export const ENVIRONMENTS = ["auto", "sugar-castle", "strawberry-meadow", "cotton-candy-sky", "starlight-dream"] as const;
 export type Environment = (typeof ENVIRONMENTS)[number];
 export const PET_SIZES = { small: 2, medium: 3, large: 4 } as const;
 export type PetSize = keyof typeof PET_SIZES;

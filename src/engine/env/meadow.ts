@@ -95,19 +95,6 @@ export function renderMeadow(width: number, height: number, groundY: number, the
         if (x * x + y * y > 24) continue;
         put(mx + x, my + y, (x - 2) ** 2 + (y + 1) ** 2 < 12 ? rgb(MOON) : rgb(MOON_SHADE));
       }
-  } else {
-    // Clouds: a row of overlapping circles with a flat, shaded base.
-    const n = Math.max(1, Math.floor(width / 70));
-    for (let i = 0; i < n; i++) {
-      const cx = Math.floor(((i + 0.5) * width) / n + rng.range(-15, 15));
-      const cy = rng.int(6, Math.max(7, Math.floor(horizon * 0.45)));
-      const puffs = [[-6, 1, 4], [0, -1, 5], [6, 0, 4], [11, 2, 3]] as const;
-      for (let y = -7; y <= 4; y++)
-        for (let x = -11; x <= 15; x++) {
-          const inside = puffs.some(([px, py, r]) => (x - px) ** 2 + (y - py) ** 2 <= r * r) && y <= 3;
-          if (inside) put(cx + x, cy + y, y >= 2 ? col("cloudShade") : col("cloud"));
-        }
-    }
   }
 
   // Hills: two layers of summed sines.

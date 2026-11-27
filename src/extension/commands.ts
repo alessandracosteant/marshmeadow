@@ -129,7 +129,7 @@ export function registerCommands(context: vscode.ExtensionContext, store: PetSto
 
   reg("changeEnvironment", async () => {
     const pick = await vscode.window.showQuickPick(
-      ENVIRONMENTS.map((e) => ({ label: e, description: e === "auto" ? "The default world (sugar-castle for now)" : "" })),
+      ENVIRONMENTS.map((e) => ({ label: e, description: e === "auto" ? "Follow the colour theme" : "" })),
       { title: "Environment" },
     );
     if (pick) await vscode.workspace.getConfiguration("marshmeadow").update("environment", pick.label, vscode.ConfigurationTarget.Global);
