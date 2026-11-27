@@ -69,14 +69,18 @@ export const ACCESSORIES: readonly AccessoryDef[] = [
     z: 4,
     pivot: { x: 3, y: 3 },
     grid: ["...w...", ".o.m.o.", "ohoMoho", "ohhhhho"],
-    palette: pal(hex({ L: 0.55, C: 0.1, h: 70 }), hex({ L: 0.75, C: 0.13, h: 350 }), hex({ L: 0.62, C: 0.15, h: 355 }), hex({ L: 0.92, C: 0.11, h: 92 })),
+    palette: pal(
+      hex({ L: 0.55, C: 0.1, h: 70 }),
+      hex({ L: 0.75, C: 0.13, h: 350 }),
+      hex({ L: 0.62, C: 0.15, h: 355 }),
+      hex({ L: 0.92, C: 0.11, h: 92 }),
+    ),
   },
 ];
 
 export const accessory = (id: string): AccessoryDef | undefined => ACCESSORIES.find((a) => a.id === id);
 
-export const accessoriesFor = (species: string): AccessoryDef[] =>
-  ACCESSORIES.filter((a) => !a.species || a.species.includes(species));
+export const accessoriesFor = (species: string): AccessoryDef[] => ACCESSORIES.filter((a) => !a.species || a.species.includes(species));
 
 /** Default outfit for a new pet: marsh kittens come with their pink bow. */
 export const defaultAccessories = (species: string, variant: string): string[] =>
@@ -86,7 +90,10 @@ export const MAX_ACCESSORIES = 5;
 
 /** Accessories in draw order. */
 export function sortAccessories(ids: readonly string[]): AccessoryDef[] {
-  return ids.map(accessory).filter((a): a is AccessoryDef => a !== undefined).sort((a, b) => a.z - b.z);
+  return ids
+    .map(accessory)
+    .filter((a): a is AccessoryDef => a !== undefined)
+    .sort((a, b) => a.z - b.z);
 }
 
 /** Top-left of an accessory on a (possibly mirrored) frame of width `size`. */

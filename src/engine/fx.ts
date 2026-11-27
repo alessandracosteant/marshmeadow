@@ -15,19 +15,19 @@ export const FX_GRIDS: Record<FxKind, Grid> = {
   [FX.bubble]: [".oo.", "ow.o", "o..o", ".oo."],
 };
 
-export const STAR_GRID: Grid = [
-  "...o...",
-  "..oho..",
-  "ooohooo",
-  "ohhwhho",
-  ".ohhho.",
-  "ohhohho",
-  "oo...oo",
-];
+export const STAR_GRID: Grid = ["...o...", "..oho..", "ooohooo", "ohhwhho", ".ohhho.", "ohhohho", "oo...oo"];
 
 const hex = oklchToHex;
 const base = (o: string, b: string, h: string, m: string): Palette => ({
-  o, b, B: b, h, m, M: m, e: o, w: "#ffffff", c: b,
+  o,
+  b,
+  B: b,
+  h,
+  m,
+  M: m,
+  e: o,
+  w: "#ffffff",
+  c: b,
 });
 
 export const FX_PALETTES: Record<FxKind, Palette> = {

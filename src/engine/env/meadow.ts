@@ -7,7 +7,11 @@ import { type Oklch, hexToRgb, oklchToHex, toNight } from "../color.ts";
 import { createRng } from "../rng.ts";
 import type { ThemeKind } from "../scene.ts";
 
-export interface Image { width: number; height: number; data: Uint8ClampedArray }
+export interface Image {
+  width: number;
+  height: number;
+  data: Uint8ClampedArray;
+}
 
 const DAY = {
   skyTop: { L: 0.9, C: 0.045, h: 230 },
@@ -73,7 +77,19 @@ export function renderMeadow(width: number, height: number, groundY: number, the
     for (let x = 0; x < width; x++) {
       const checker = (x + y) % 2 === 0;
       const k: Key =
-        y < b1 ? "skyTop" : y === b1 ? (checker ? "skyTop" : "skyMid") : y < b2 ? "skyMid" : y === b2 ? (checker ? "skyMid" : "skyLow") : "skyLow";
+        y < b1
+          ? "skyTop"
+          : y === b1
+            ? checker
+              ? "skyTop"
+              : "skyMid"
+            : y < b2
+              ? "skyMid"
+              : y === b2
+                ? checker
+                  ? "skyMid"
+                  : "skyLow"
+                : "skyLow";
       put(x, y, col(k));
     }
   }
@@ -84,7 +100,13 @@ export function renderMeadow(width: number, height: number, groundY: number, the
       const y = rng.int(0, Math.max(0, horizon - 14));
       put(x, y, rgb(STAR_LIGHT));
       if (rng.next() < 0.2) {
-        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) put(x + dx, y + dy, rgb(toNight({ ...STAR_LIGHT, L: 0.8 })));
+        for (const [dx, dy] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ] as const)
+          put(x + dx, y + dy, rgb(toNight({ ...STAR_LIGHT, L: 0.8 })));
       }
     }
     // Moon: a disc with a soft shaded crescent.
@@ -127,7 +149,17 @@ export function renderMeadow(width: number, height: number, groundY: number, the
       berry.forEach((row, dy) =>
         [...row].forEach((ch, dx) => {
           const k: Key | null =
-            ch === "l" ? "leaf" : ch === "L" ? "leaf" : ch === "r" || ch === "o" ? "berry" : ch === "R" ? "berryLight" : ch === "s" ? "seed" : null;
+            ch === "l"
+              ? "leaf"
+              : ch === "L"
+                ? "leaf"
+                : ch === "r" || ch === "o"
+                  ? "berry"
+                  : ch === "R"
+                    ? "berryLight"
+                    : ch === "s"
+                      ? "seed"
+                      : null;
           if (k) put(x0 + dx, y0 + dy, col(k));
         }),
       );

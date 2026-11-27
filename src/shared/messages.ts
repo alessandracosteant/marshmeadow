@@ -52,7 +52,9 @@ export function parseHostMessage(x: unknown): HostMessage | null {
       return pets ? { type: "init", pets, settings: parseSettings(x["settings"]), strings: parseStrings(x["strings"]) } : null;
     }
     case "reaction":
-      return x["kind"] === "saved" || x["kind"] === "errorsCleared" || x["kind"] === "breakTime" ? { type: "reaction", kind: x["kind"] } : null;
+      return x["kind"] === "saved" || x["kind"] === "errorsCleared" || x["kind"] === "breakTime"
+        ? { type: "reaction", kind: x["kind"] }
+        : null;
     case "brush":
       return { type: "brush" };
     case "pamper":

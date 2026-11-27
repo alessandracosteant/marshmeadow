@@ -5,7 +5,10 @@
  */
 import type { Rng } from "./rng.ts";
 
-export interface Dwell { min: number; max: number }
+export interface Dwell {
+  min: number;
+  max: number;
+}
 
 export interface EventDef {
   /** State shown while the event runs. */
@@ -50,8 +53,7 @@ export function validateModel(m: BehaviorModel): string[] {
   return errors;
 }
 
-const edges = (P: readonly (readonly number[])[], i: number): number[] =>
-  (P[i] ?? []).flatMap((p, j) => (p > 0 ? [j] : []));
+const edges = (P: readonly (readonly number[])[], i: number): number[] => (P[i] ?? []).flatMap((p, j) => (p > 0 ? [j] : []));
 
 /** Breadth-first levels from state 0 (-1 = unreachable). */
 function levels(P: readonly (readonly number[])[]): number[] {

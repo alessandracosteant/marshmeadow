@@ -41,7 +41,14 @@ export function painter(width: number, height: number, night: boolean) {
       const x = rng.int(0, width - 1);
       const y = rng.int(0, Math.max(0, maxY));
       put(x, y, raw(light));
-      if (rng.next() < 0.15) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) put(x + dx, y + dy, raw({ ...light, L: light.L - 0.25 }));
+      if (rng.next() < 0.15)
+        for (const [dx, dy] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ] as const)
+          put(x + dx, y + dy, raw({ ...light, L: light.L - 0.25 }));
     }
   };
   const moon = (mx: number, my: number, r: number, crescent: boolean): void => {

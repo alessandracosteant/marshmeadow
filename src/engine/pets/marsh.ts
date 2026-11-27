@@ -29,48 +29,15 @@ const parts: Record<string, Grid> = {
     "..oooooooooo..",
   ],
   // Pointed ears at the outer corners, clearly apart: cat ears, never a bow.
-  ears: [
-    ".o..........o.",
-    ".omo......omo.",
-    "ommmo....ommmo",
-  ],
+  ears: [".o..........o.", ".omo......omo.", "ommmo....ommmo"],
   // A curl of cream on top of the head.
-  tuft: [
-    "..oo",
-    ".omo",
-    "omo.",
-  ],
+  tuft: ["..oo", ".omo", "omo."],
   // Candy stripes.
-  tail: [
-    ".oo...",
-    "ommo..",
-    "obo...",
-    "omo...",
-    "obbo..",
-    ".ombo.",
-    "..obbb",
-    "...ooo",
-  ],
-  pawsStand: [
-    "..obo....obo..",
-    "..omo....omo..",
-    "..ooo....ooo..",
-  ],
-  pawsStepA: [
-    "..obo....obo..",
-    ".omo......omo.",
-    ".ooo......ooo.",
-  ],
-  pawsStepB: [
-    "..obo....obo..",
-    "...omo..omo...",
-    "...ooo..ooo...",
-  ],
-  pawsTuck: [
-    "..............",
-    "..............",
-    "..ooo....ooo..",
-  ],
+  tail: [".oo...", "ommo..", "obo...", "omo...", "obbo..", ".ombo.", "..obbb", "...ooo"],
+  pawsStand: ["..obo....obo..", "..omo....omo..", "..ooo....ooo.."],
+  pawsStepA: ["..obo....obo..", ".omo......omo.", ".ooo......ooo."],
+  pawsStepB: ["..obo....obo..", "...omo..omo...", "...ooo..ooo..."],
+  pawsTuck: ["..............", "..............", "..ooo....ooo.."],
 };
 
 const LAYERS = ["tail", "paws", "body", "ears", "tuft"];
@@ -90,8 +57,16 @@ function animations(): Record<string, Animation> {
   const wag = (dx: number): FrameOps => ({ offset: { tail: [dx, 0] } });
   return {
     idle: { fps: 4, loop: true, frames: blinkAt(zip(bob(upper, [0, 0, 0, 1, 1, 1, 0, 0]), [wag(0), wag(0), wag(-1), wag(-1)]), 6) },
-    walk: { fps: 8, loop: true, frames: zip(legCycle("paws", ["pawsStand", "pawsStepA", "pawsStand", "pawsStepB"]), bob(upper, [0, 1, 0, 1])) },
-    sit: { fps: 3, loop: true, frames: blinkAt(withAll(zip(bob(["ears", "tuft"], [0, 0, 0, 0, 0, 0]), [wag(0), wag(-1)]), { ...down(1), ...tucked }), 4) },
+    walk: {
+      fps: 8,
+      loop: true,
+      frames: zip(legCycle("paws", ["pawsStand", "pawsStepA", "pawsStand", "pawsStepB"]), bob(upper, [0, 1, 0, 1])),
+    },
+    sit: {
+      fps: 3,
+      loop: true,
+      frames: blinkAt(withAll(zip(bob(["ears", "tuft"], [0, 0, 0, 0, 0, 0]), [wag(0), wag(-1)]), { ...down(1), ...tucked }), 4),
+    },
     sleep: { fps: 2, loop: true, frames: withAll(bob(upper, [1, 1, 2, 2]), { ...tucked, blink: true }) },
     hop: { fps: 10, loop: false, frames: [down(1), {}, tucked, {}, down(1)] },
     happy: { fps: 8, loop: true, frames: zip(bob(upper, [1, 1, 0, 0]), [{ blink: true }, { blink: true }, wag(-1), wag(0)]) },

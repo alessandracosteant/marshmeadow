@@ -1,20 +1,24 @@
 # Marshmeadow Pets: notes for Claude
+
 Original pastel pixel-pets extension for VS Code/VSCodium. Name `marshmeadow`, display "Marshmeadow Pets", publisher `alessandracosteant` (ID `alessandracosteant.marshmeadow`), settings `marshmeadow.*`, command category "Marshmeadow".
 Brief: [.claude/brief.md](.claude/brief.md) (Italian, written as `sugarcloud`; this file wins). Progress: [STATUS.md](STATUS.md). Research: [docs/phase-0-report.md](docs/phase-0-report.md).
 
 ## Workflow
+
 - Phases 0–4, one per session. Stop at each checkpoint for an explicit ok. Plan 5–10 lines before coding. Update STATUS.md (≤30 lines) at the end.
 - Small commits. End of phase: 3 check questions in Italian. Talk to the user in Italian.
 - Code, README, `docs/` in English. `LEARNING.md` in Italian: intuition → formula → example with our values → test (≤15 lines each).
 - No subagents. Read with grep, edit with Edit, tests with the `dot` reporter, logs through `tail`.
 
 ## Golden rules (non-negotiable)
+
 1. **No Claude attribution**: no `Co-Authored-By: Claude…` in commits, no "Generated with Claude Code" in PRs (`.claude/settings.local.json`, gitignored). Before any push: `git log --format=%B | grep -i co-authored` must be empty.
 2. **Original only**: never name a franchise or brand (code, README, `package.json`, topics, commits). Lookalike design → change it and tell the user. Never reuse vscode-pets assets; reused MIT code keeps its notice in `NOTICE`.
 3. **Privacy and wellbeing**: no network, no telemetry, never read file contents (events and counts only). No guilt mechanics.
 4. Nothing outside scope without asking. Never publish, never create accounts or tokens.
 
 ## Decisions
+
 - Pony variants `trotter`/`winged`/`horned` (never "earth"); no flank symbols; bean body, short legs, cloud mane.
 - Cast: pony (trotter/winged/horned) and kawaii (`marsh` kitten, renamed from "mochi" after a sticker-character check; `bun` chibi bunny). `puff` and the royal pets were dropped on request. Requests for third-party characters are declined; offer an original instead.
 - Sprites 24×24, `soft` outline style (tinted from the mane; `ink` kept for high-contrast themes). In-frame motion only downward; jump height comes from physics.
@@ -26,6 +30,7 @@ Brief: [.claude/brief.md](.claude/brief.md) (Italian, written as `sugarcloud`; t
 - Publishing (user, by hand): first `.vsix` uploaded manually, then Trusted Publishing `vsce publish --oidc` (`id-token: write`). Azure DevOps global PATs retire 2027-01-27 (VS Code docs still say 2026-12-01). Open VSX: `npx ovsx`, namespace `alessandracosteant`, verification requested separately.
 
 ## Environment and commands
+
 - Node via fnm on the host: `export PATH=~/.local/share/fnm:$PATH; eval "$(fnm env)"; fnm use`. Claude Code runs outside the VSCodium Flatpak.
 - `npm test` (vitest, dot reporter) · `npm run typecheck` (engine, webview, host) · `npm run behavior-report` · `npm run sprites:preview` / `npm run demo:gif` (into `preview/`) · `npm run bench`.
 - `npm run build` (3 esbuild bundles into `dist/`) · `npm run package` (production build + `.vsix`, never publishes).

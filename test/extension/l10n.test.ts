@@ -11,7 +11,8 @@ function hostStrings(): string[] {
   const out = new Set<string>();
   for (const f of readdirSync("src/extension").filter((n) => n.endsWith(".ts"))) {
     const src = readFileSync(`src/extension/${f}`, "utf8");
-    for (const m of src.matchAll(/\bt\(\s*("(?:[^"\\]|\\.)*"|'[^']*')/g)) out.add(JSON.parse(m[1]!.startsWith("'") ? `"${m[1]!.slice(1, -1).replace(/"/g, '\\"')}"` : m[1]!));
+    for (const m of src.matchAll(/\bt\(\s*("(?:[^"\\]|\\.)*"|'[^']*')/g))
+      out.add(JSON.parse(m[1]!.startsWith("'") ? `"${m[1]!.slice(1, -1).replace(/"/g, '\\"')}"` : m[1]!));
   }
   return [...out];
 }

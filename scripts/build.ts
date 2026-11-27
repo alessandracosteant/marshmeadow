@@ -15,8 +15,31 @@ const common: BuildOptions = {
 };
 
 await Promise.all([
-  build({ ...common, entryPoints: ["src/extension/extension.ts"], outfile: "dist/extension.cjs", platform: "node", format: "cjs", target: "node18", external: ["vscode"] }),
-  build({ ...common, entryPoints: ["src/extension/extension.ts"], outfile: "dist/web/extension.js", platform: "browser", format: "cjs", target: "es2022", external: ["vscode"] }),
-  build({ ...common, entryPoints: ["src/webview/main.ts"], outfile: "dist/webview.js", platform: "browser", format: "iife", target: "es2022" }),
+  build({
+    ...common,
+    entryPoints: ["src/extension/extension.ts"],
+    outfile: "dist/extension.cjs",
+    platform: "node",
+    format: "cjs",
+    target: "node18",
+    external: ["vscode"],
+  }),
+  build({
+    ...common,
+    entryPoints: ["src/extension/extension.ts"],
+    outfile: "dist/web/extension.js",
+    platform: "browser",
+    format: "cjs",
+    target: "es2022",
+    external: ["vscode"],
+  }),
+  build({
+    ...common,
+    entryPoints: ["src/webview/main.ts"],
+    outfile: "dist/webview.js",
+    platform: "browser",
+    format: "iife",
+    target: "es2022",
+  }),
 ]);
 console.log(`built dist/ (${production ? "production" : "development"})`);

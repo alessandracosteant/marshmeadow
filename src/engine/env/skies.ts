@@ -27,7 +27,15 @@ export function renderCottonCandySky(width: number, height: number, groundY: num
   const p = painter(width, height, night);
   const rng = createRng(seed);
   const horizon = groundY - 6;
-  p.bands([{ L: 0.88, C: 0.05, h: 300 }, { L: 0.9, C: 0.05, h: 330 }, { L: 0.92, C: 0.05, h: 355 }, { L: 0.94, C: 0.05, h: 40 }], horizon);
+  p.bands(
+    [
+      { L: 0.88, C: 0.05, h: 300 },
+      { L: 0.9, C: 0.05, h: 330 },
+      { L: 0.92, C: 0.05, h: 355 },
+      { L: 0.94, C: 0.05, h: 40 },
+    ],
+    horizon,
+  );
   if (night) {
     p.stars(rng, Math.floor((width * horizon) / 70), horizon - 10, { L: 0.96, C: 0.04, h: 95 });
     p.moon(width - 16, 10, 6, false);
@@ -43,10 +51,13 @@ export function renderCottonCandySky(width: number, height: number, groundY: num
       }
   }
   // Distant cloud banks, two layers.
-  for (const [base, amp, L, h] of [[horizon - 10, 4, 0.93, 320], [horizon - 4, 3, 0.96, 345]] as const) {
+  for (const [base, amp, L, h] of [
+    [horizon - 10, 4, 0.93, 320],
+    [horizon - 4, 3, 0.96, 345],
+  ] as const) {
     const ph = rng.range(0, 6.28);
     for (let x = 0; x < width; x++) {
-      const top = Math.round(base - amp * Math.abs(Math.sin((x / 9) + ph)) - 1.5 * Math.sin(x / 23 + ph));
+      const top = Math.round(base - amp * Math.abs(Math.sin(x / 9 + ph)) - 1.5 * Math.sin(x / 23 + ph));
       for (let y = top; y < height; y++) p.put(x, y, p.col({ L, C: 0.035, h }));
     }
   }
@@ -81,11 +92,21 @@ export function renderStarlightDream(width: number, height: number, groundY: num
   // A constellation: a little heart of stars joined by faint lines.
   const cx = Math.floor(width * 0.3);
   const cy = Math.floor(horizon * 0.35);
-  const heart = [[0, 2], [-3, -1], [-5, 1], [-3, 4], [0, 7], [3, 4], [5, 1], [3, -1]] as const;
+  const heart = [
+    [0, 2],
+    [-3, -1],
+    [-5, 1],
+    [-3, 4],
+    [0, 7],
+    [3, 4],
+    [5, 1],
+    [3, -1],
+  ] as const;
   heart.forEach(([x, y], i) => {
     const [nx, ny] = heart[(i + 1) % heart.length]!;
     const steps = Math.max(Math.abs(nx - x), Math.abs(ny - y));
-    for (let s = 1; s < steps; s++) p.put(cx + Math.round(x + ((nx - x) * s) / steps), cy + Math.round(y + ((ny - y) * s) / steps), p.raw({ L: 0.7, C: 0.06, h: 300 }));
+    for (let s = 1; s < steps; s++)
+      p.put(cx + Math.round(x + ((nx - x) * s) / steps), cy + Math.round(y + ((ny - y) * s) / steps), p.raw({ L: 0.7, C: 0.06, h: 300 }));
   });
   heart.forEach(([x, y]) => p.put(cx + x, cy + y, p.raw({ L: 0.98, C: 0.04, h: 95 })));
   p.moon(width - 18, 10, 7, true);
@@ -93,15 +114,28 @@ export function renderStarlightDream(width: number, height: number, groundY: num
   const ph = rng.range(0, 6.28);
   for (let x = 0; x < width; x++) {
     const top = Math.round(horizon + 2 - 3 * Math.sin(x / 14 + ph) - 1.5 * Math.sin(x / 5 + ph));
-    for (let y = top; y < height; y++) p.put(x, y, p.raw(y === top ? { L: 0.82, C: 0.08, h: 310 } : { L: 0.45 * k + 0.08, C: 0.08, h: 295 }));
+    for (let y = top; y < height; y++)
+      p.put(x, y, p.raw(y === top ? { L: 0.82, C: 0.08, h: 310 } : { L: 0.45 * k + 0.08, C: 0.08, h: 295 }));
   }
-  for (let x = 0; x < width; x++) for (let y = groundY - 1; y < height; y++) p.put(x, y, p.raw(y === groundY - 1 ? { L: 0.75, C: 0.07, h: 300 } : { L: 0.38 * k + 0.08, C: 0.07, h: 290 }));
+  for (let x = 0; x < width; x++)
+    for (let y = groundY - 1; y < height; y++)
+      p.put(x, y, p.raw(y === groundY - 1 ? { L: 0.75, C: 0.07, h: 300 } : { L: 0.38 * k + 0.08, C: 0.07, h: 290 }));
   // Glowing mushrooms.
   for (let i = 0; i < Math.floor(width / 26); i++) {
     const x0 = rng.int(2, width - 4);
-    const cap = rng.pick([{ L: 0.85, C: 0.1, h: 165 }, { L: 0.85, C: 0.1, h: 330 }, { L: 0.88, C: 0.1, h: 95 }]);
+    const cap = rng.pick([
+      { L: 0.85, C: 0.1, h: 165 },
+      { L: 0.85, C: 0.1, h: 330 },
+      { L: 0.88, C: 0.1, h: 95 },
+    ]);
     const y0 = groundY - 4;
-    for (const [dx, dy] of [[-1, 0], [0, 0], [1, 0], [0, -1]] as const) p.put(x0 + dx, y0 + dy, p.raw(cap));
+    for (const [dx, dy] of [
+      [-1, 0],
+      [0, 0],
+      [1, 0],
+      [0, -1],
+    ] as const)
+      p.put(x0 + dx, y0 + dy, p.raw(cap));
     p.put(x0, y0 + 1, p.raw({ L: 0.9, C: 0.02, h: 300 }));
     p.put(x0, y0 + 2, p.raw({ L: 0.9, C: 0.02, h: 300 }));
   }

@@ -1,0 +1,9 @@
+dist/
+out/
+preview/
+coverage/
+.vscode-test/
+.vscode-test-web/
+package-lock.json
+*.vsix
+.claude/

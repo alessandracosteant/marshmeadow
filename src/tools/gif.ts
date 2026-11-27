@@ -3,7 +3,10 @@
  * 256), LZW compression, infinite loop. Node-free; used by tooling only.
  */
 
-export interface GifFrame { data: Uint8ClampedArray | Uint8Array; delayCs: number }
+export interface GifFrame {
+  data: Uint8ClampedArray | Uint8Array;
+  delayCs: number;
+}
 
 class ByteWriter {
   private bytes: number[] = [];

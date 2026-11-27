@@ -44,7 +44,11 @@ export function parsePet(x: unknown): PetRecord | null {
 export const EXPORT_FORMAT = "marshmeadow-pets";
 export const EXPORT_VERSION = 1;
 
-export interface PetExport { format: typeof EXPORT_FORMAT; version: typeof EXPORT_VERSION; pets: PetRecord[] }
+export interface PetExport {
+  format: typeof EXPORT_FORMAT;
+  version: typeof EXPORT_VERSION;
+  pets: PetRecord[];
+}
 
 export function serializePets(pets: readonly PetRecord[]): string {
   const doc: PetExport = { format: EXPORT_FORMAT, version: EXPORT_VERSION, pets: pets.map((p) => ({ ...p })) };
@@ -89,7 +93,28 @@ export function mergePets(current: readonly PetRecord[], incoming: readonly PetR
 
 // --- names and ids -----------------------------------------------------
 
-const SYLLABLES = ["mo", "chi", "lu", "pi", "na", "ri", "po", "mi", "su", "ka", "ni", "bel", "fi", "to", "la", "ru", "me", "zu", "ko", "wi"];
+const SYLLABLES = [
+  "mo",
+  "chi",
+  "lu",
+  "pi",
+  "na",
+  "ri",
+  "po",
+  "mi",
+  "su",
+  "ka",
+  "ni",
+  "bel",
+  "fi",
+  "to",
+  "la",
+  "ru",
+  "me",
+  "zu",
+  "ko",
+  "wi",
+];
 
 /** Two or three soft syllables, capitalised: "Mochi", "Lunabel", "Pifi". */
 export function randomName(rng: Rng): string {
@@ -107,7 +132,13 @@ export function freshSeed(): number {
   return crypto.getRandomValues(new Uint32Array(1))[0] ?? Date.now();
 }
 
-export function makePet(species: Species, variant: string, palette: string, name: string | undefined, rng: Rng = createRng(freshSeed())): PetRecord {
+export function makePet(
+  species: Species,
+  variant: string,
+  palette: string,
+  name: string | undefined,
+  rng: Rng = createRng(freshSeed()),
+): PetRecord {
   return {
     id: newPetId(rng),
     name: name?.trim() || randomName(rng),

@@ -74,7 +74,8 @@ export function renderSugarCastle(width: number, height: number, groundY: number
   for (let y = 0; y < height; y++)
     for (let x = 0; x < width; x++) {
       const ck = (x + y) % 2 === 0;
-      const k: Key = y < b1 ? "skyTop" : y === b1 ? (ck ? "skyTop" : "skyMid") : y < b2 ? "skyMid" : y === b2 ? (ck ? "skyMid" : "skyLow") : "skyLow";
+      const k: Key =
+        y < b1 ? "skyTop" : y === b1 ? (ck ? "skyTop" : "skyMid") : y < b2 ? "skyMid" : y === b2 ? (ck ? "skyMid" : "skyLow") : "skyLow";
       put(x, y, col(k));
     }
 
@@ -106,10 +107,16 @@ export function renderSugarCastle(width: number, height: number, groundY: number
         if (x * x + y * y > 24) continue;
         const lit = (x + 2) ** 2 + (y + 1) ** 2 < 12;
         const c = { L: lit ? 0.97 : 0.86, C: 0.04, h: 95 };
-        data.set([...((): [number, number, number] => {
-          const { r, g, b } = hexToRgb(oklchToHex(c));
-          return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
-        })(), 255], ((my + y) * width + mx + x) * 4);
+        data.set(
+          [
+            ...((): [number, number, number] => {
+              const { r, g, b } = hexToRgb(oklchToHex(c));
+              return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+            })(),
+            255,
+          ],
+          ((my + y) * width + mx + x) * 4,
+        );
       }
   }
 

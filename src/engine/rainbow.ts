@@ -5,7 +5,13 @@
  */
 import { type Oklch, inGamut, oklchToHex } from "./color.ts";
 
-export interface Band { inner: number; outer: number; color: Oklch; hex: string; alpha: number }
+export interface Band {
+  inner: number;
+  outer: number;
+  color: Oklch;
+  hex: string;
+  alpha: number;
+}
 
 export interface RainbowOptions {
   bands?: number;
@@ -36,7 +42,11 @@ export function rainbow(o: RainbowOptions): { primary: Band[]; secondary: Band[]
     if (!inGamut(c)) throw new RangeError(`Rainbow colour oklch(${L} ${C} ${c.h}) is outside sRGB; lower C`);
   }
   const band = (outer: number, color: Oklch, alpha: number): Band => ({
-    outer, inner: outer - o.width, color, hex: oklchToHex(color), alpha,
+    outer,
+    inner: outer - o.width,
+    color,
+    hex: oklchToHex(color),
+    alpha,
   });
   const primary = colours.map((c, i) => band(o.radius - i * o.width, c, 1));
   const secondary =

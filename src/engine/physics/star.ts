@@ -22,12 +22,15 @@ export interface StarParams {
   epsilon: number;
 }
 
-export interface Star { pos: Vec2; vel: Vec2; resting: boolean }
+export interface Star {
+  pos: Vec2;
+  vel: Vec2;
+  resting: boolean;
+}
 
 export const DEFAULT_STAR: StarParams = { g: 900, e: 0.6, drag: 0.15, mu: 0.5, floor: 0, left: 0, right: 0, epsilon: 8 };
 
-export const starEnergy = (s: Star, p: StarParams): number =>
-  0.5 * (s.vel.x ** 2 + s.vel.y ** 2) + p.g * (p.floor - s.pos.y);
+export const starEnergy = (s: Star, p: StarParams): number => 0.5 * (s.vel.x ** 2 + s.vel.y ** 2) + p.g * (p.floor - s.pos.y);
 
 function stepVertical(s: Star, p: StarParams, dt: number): void {
   let t = dt;

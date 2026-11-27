@@ -15,8 +15,7 @@ export interface Agent {
 
 export const DEFAULT_REACTION = 0.1;
 
-const steer = (a: Agent, desired: Vec2): Vec2 =>
-  limit(scale(sub(desired, a.vel), 1 / (a.reaction ?? DEFAULT_REACTION)), a.maxForce);
+const steer = (a: Agent, desired: Vec2): Vec2 => limit(scale(sub(desired, a.vel), 1 / (a.reaction ?? DEFAULT_REACTION)), a.maxForce);
 
 /** Steering force towards `target` at full speed. */
 export function seek(a: Agent, target: Vec2): Vec2 {

@@ -157,11 +157,7 @@ export class PetActor {
     }
 
     const flying = this.winged && this.altitude > 2;
-    this.anim =
-      state === "chase" ? (flying ? "fly" : "walk")
-      : state === "happy" || state === "hop" ? state
-      : flying ? "fly"
-      : state;
+    this.anim = state === "chase" ? (flying ? "fly" : "walk") : state === "happy" || state === "hop" ? state : flying ? "fly" : state;
   }
 
   /** Click: a hop with hearts. Works even when an event outranks the hop. */

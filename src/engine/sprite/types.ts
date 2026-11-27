@@ -25,10 +25,17 @@ export const FRAME_SIZE = 24;
 /** Rows of slot characters. All rows have the same length. */
 export type Grid = readonly string[];
 
-export interface Point { x: number; y: number }
+export interface Point {
+  x: number;
+  y: number;
+}
 
 /** Where a layer's part sits in the rest pose (top-left corner, frame coords). */
-export interface Placement { part: string; x: number; y: number }
+export interface Placement {
+  part: string;
+  x: number;
+  y: number;
+}
 
 /** Per-frame changes to the rest pose. */
 export interface FrameOps {
@@ -48,7 +55,11 @@ export interface Animation {
 }
 
 /** An accessory anchor, given relative to the top-left of a layer's part. */
-export interface AnchorDef { layer: string; x: number; y: number }
+export interface AnchorDef {
+  layer: string;
+  x: number;
+  y: number;
+}
 
 export interface SpriteDef {
   id: string;

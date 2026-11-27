@@ -11,17 +11,15 @@ import type { Grid } from "../sprite/types.ts";
 
 export const DRIFT_SPEED = 6; // art px per second at depth z = 1
 
-const CLOUD_BIG: Grid = [
-  "....oooo.......",
-  "..oohhhhoo.oo..",
-  ".ohhhhhhhhohho.",
-  "ohhhhhhhhhhhhho",
-  "obbbbbbbbbbbbbo",
-  ".ooooooooooooo.",
-];
+const CLOUD_BIG: Grid = ["....oooo.......", "..oohhhhoo.oo..", ".ohhhhhhhhohho.", "ohhhhhhhhhhhhho", "obbbbbbbbbbbbbo", ".ooooooooooooo."];
 const CLOUD_SMALL: Grid = ["..ooo...", ".ohhhoo.", "ohhhhhho", "obbbbbbo", ".oooooo."];
 
-export interface DriftLayer { z: number; count: number; grid: Grid; band: [number, number] }
+export interface DriftLayer {
+  z: number;
+  count: number;
+  grid: Grid;
+  band: [number, number];
+}
 
 export const LAYERS: Record<string, readonly DriftLayer[]> = {
   "sugar-castle": [

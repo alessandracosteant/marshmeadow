@@ -5,6 +5,7 @@ esempio con i nostri valori → test che la verifica. Le derivazioni complete so
 in [docs/math.md](docs/math.md).
 
 ## Palette swap
+
 **Intuizione.** Uno sprite non contiene colori ma ruoli: `b` è il corpo, `B` la
 sua ombra, `m` la criniera e così via. Per cambiare colore al pony basta cambiare
 la tabella ruolo → colore, senza ridisegnare nulla.
@@ -19,6 +20,7 @@ Le ombre e le luci si ricavano da quelli.
 (contorno ≥ 3:1 sul corpo in ogni palette).
 
 ## OKLCH e hue shifting
+
 **Intuizione.** In OKLCH, L è la luminosità percepita, C la saturazione e h la
 tinta. Se cambi L, il colore "sembra" più chiaro o più scuro della stessa quantità
 qualunque sia la tinta, cosa che in RGB non succede. Nella pixel art le ombre
@@ -26,6 +28,7 @@ belle non sono solo più scure: ruotano verso il blu-viola, mentre le luci ruota
 verso il giallo.
 
 **Formula.** Un passo di ombra:
+
 - `L − 0.08`;
 - `C × 1.12`;
 - h ruota verso 285°, al massimo di 12°.
@@ -38,12 +41,14 @@ viene portato a C ≈ 0.072.
 **Test.** `test/engine/color.test.ts`: round-trip < 1/255, gamut mapping, rampe.
 
 ## Catene di Markov e semi-Markov
+
 **Intuizione.** Il pony "tira un dado" per decidere cosa fare dopo: questa è la
 matrice P. Poi resta in quello stato per un tempo casuale T_i, ed è la parte
 "semi". Il tempo passato in uno stato dipende da quante volte ci entra e da
 quanto ci resta.
 
 **Formula.**
+
 - π = πP, calcolata con la power iteration. Converge solo se la catena è
   irriducibile e aperiodica.
 - Quota di tempo dello stato i: `π_i·E[T_i] / Σ_j π_j·E[T_j]`.
@@ -55,12 +60,14 @@ Però ci resta in media 30 s, e così dorme il 26.1 % del tempo.
 percentuale) e `npm run behavior-report`.
 
 ## Timestep fisso
+
 **Intuizione.** I frame del browser non durano tutti uguale. Se la fisica usasse
 la durata del frame, la stella rimbalzerebbe in modo diverso su ogni PC. Per
 questo la fisica avanza sempre a passi di 1/60 s, e il disegno interpola tra
 uno stato e l'altro.
 
 **Formula.**
+
 - `acc += frame` (con un massimo di 0.25 s);
 - finché `acc ≥ dt`: fai un passo e `acc −= dt`;
 - poi `α = acc/dt`.
@@ -71,12 +78,14 @@ limite si avrebbe la "spirale della morte": frame sempre più lunghi.
 **Test.** `test/engine/physics.test.ts`, sezione "fixed timestep".
 
 ## Restituzione e serie geometrica
+
 **Intuizione.** A ogni rimbalzo la stella conserva una frazione e della velocità.
 L'altezza dipende da v², quindi a ogni rimbalzo resta una frazione e² dell'altezza.
 I rimbalzi in teoria sono infiniti, ma la loro somma è finita, come nel paradosso
 di Zenone.
 
 **Formula.**
+
 - `h_{n+1} = e²·h_n`;
 - `T_tot = t₀(1+e)/(1−e)`, con `t₀ = √(2h₀/g)`.
 
@@ -84,16 +93,19 @@ di Zenone.
 T_tot = 2.0 s.
 
 **Test.** `physics.test.ts`:
+
 - "bounces to h_{n+1} = e² h_n";
 - "comes to rest after T_tot";
 - "never gains energy", su 50 lanci casuali.
 
 ## Steering
+
 **Intuizione.** Il pet non si teletrasporta: vuole una velocità (desired) e ci
 arriva sterzando gradualmente. In arrive rallenta dentro un raggio R, come
 un'auto che frena prima dello stop.
 
 **Formula.**
+
 - `a = (desired − v)/τ`;
 - dentro R, `|desired| = v_max·d/R`;
 - non oscilla se `τ ≤ R/(4·v_max)`.
@@ -105,11 +117,13 @@ Con τ = 1 s il pet supera il bersaglio e torna indietro.
 "closed-form intercept" (t = 2.5 s).
 
 ## Object pool
+
 **Intuizione.** Creare e buttare oggetti a ogni frame costringe il garbage
 collector a lavorare e fa scattare l'animazione. Invece prepariamo N particelle
 una volta sola e le riciclamo.
 
 **Formula.**
+
 - spawn = pop dalla lista libera (se è vuota, la particella si scarta);
 - morte quando `age ≥ life` = push nella lista libera;
 - opacità `α(t) = 1 − t/T`.
@@ -119,11 +133,13 @@ una volta sola e le riciclamo.
 **Test.** `physics.test.ts`, sezione "particle pool".
 
 ## Geometria dell'arcobaleno
+
 **Intuizione.** Sono anelli concentrici dello stesso spessore, con il rosso
 all'esterno. Le tinte sono equidistanti in OKLCH, così nessuna banda sembra più
 chiara delle altre.
 
 **Formula.**
+
 - `r_i = R − i·w`;
 - `h_i = h₀ + (h₁−h₀)·i/(n−1)`;
 - L e C sono costanti;
@@ -135,7 +151,9 @@ l'arcobaleno usa C = 0.07. È la tinta più debole a decidere per tutte.
 **Test.** `test/engine/rainbow.test.ts`.
 
 ## Host, webview e CSP
+
 **Intuizione.** L'estensione vive in due mondi separati.
+
 - **L'host** (Node, o un web worker sul web) ha le API di VS Code ma non ha DOM.
 - **Il webview** è una pagina isolata con il canvas e non ha API di VS Code.
 
@@ -152,6 +170,7 @@ con N casuale a ogni caricamento.
 `test/shared/pets.test.ts` (messaggi).
 
 ## DPR frazionario
+
 **Intuizione.** Un pixel della pixel art deve coprire un numero intero di pixel
 dello schermo. Altrimenti alcune colonne vengono larghe 3 e altre 4, e lo sprite
 "trema" quando si muove.
@@ -165,23 +184,26 @@ CSS, il 6.7 % più grande. Con dpr 2: k = 6, esattamente 3 px.
 **Test.** `test/engine/world.test.ts`, "rounds the device scale…".
 
 ## Specificità CSS
+
 **Intuizione.** Quando due regole CSS colpiscono lo stesso elemento, vince la più
-*specifica*. Solo a parità di specificità decide l'ordine nel file. Con il tema
-ad alto contrasto chiaro, il body ha *due* classi.
+_specifica_. Solo a parità di specificità decide l'ordine nel file. Con il tema
+ad alto contrasto chiaro, il body ha _due_ classi.
 
 **Formula.** La specificità si conta come (id, classi, tipi):
+
 - `.vscode-high-contrast .bubble` vale (0,2,0);
 - `.vscode-high-contrast.vscode-high-contrast-light .bubble` vale (0,3,0), e
   vince sempre.
 
 **Esempio.** In `media/webview.css` la regola per l'alto contrasto chiaro sta
-*prima* di quella generica e vince comunque: il bordo del fumetto è blu
+_prima_ di quella generica e vince comunque: il bordo del fumetto è blu
 (`#0f4a85`) e non arancione.
 
 **Test.** Da verificare a mano nell'editor con un tema "High Contrast Light".
 Un test automatico arriverà con `@vscode/test-electron` in Fase 4.
 
 ## Parallasse
+
 **Intuizione.** Dal finestrino di un treno le cose lontane sembrano muoversi
 piano e quelle vicine veloci. Dividendo la velocità per la profondità, un
 disegno piatto acquista spessore.
@@ -195,6 +217,7 @@ disegno piatto acquista spessore.
 **Test.** `test/engine/world.test.ts`, "drifts parallax layers at v/z…".
 
 ## Media mobile esponenziale (la spazzolata)
+
 **Intuizione.** Per capire se stai davvero spazzolando il pet, non basta un
 singolo scatto del mouse: serve un movimento costante. La media mobile
 esponenziale "dimentica" pian piano il passato, e così un colpo isolato non

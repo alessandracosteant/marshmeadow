@@ -11,15 +11,13 @@ export function makeNonce(): string {
  * styles and images only from the extension (plus data:/blob: images).
  */
 export function contentSecurityPolicy(cspSource: string, nonce: string): string {
-  return [
-    "default-src 'none'",
-    `img-src ${cspSource} data: blob:`,
-    `style-src ${cspSource}`,
-    `script-src 'nonce-${nonce}'`,
-  ].join("; ");
+  return ["default-src 'none'", `img-src ${cspSource} data: blob:`, `style-src ${cspSource}`, `script-src 'nonce-${nonce}'`].join("; ");
 }
 
-export interface PageStrings { stage: string; empty: string }
+export interface PageStrings {
+  stage: string;
+  empty: string;
+}
 
 const escapeHtml = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] ?? c);
 

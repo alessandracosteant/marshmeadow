@@ -26,7 +26,7 @@ export function renderSoftware(bg: Image, items: readonly DrawItem[], scale: num
   const data = new Uint8ClampedArray(width * height * 4);
   for (let y = 0; y < height; y++)
     for (let x = 0; x < width; x++) {
-      const s = ((Math.floor(y / scale) * bg.width + Math.floor(x / scale)) * 4);
+      const s = (Math.floor(y / scale) * bg.width + Math.floor(x / scale)) * 4;
       data.set(bg.data.subarray(s, s + 4), (y * width + x) * 4);
     }
   for (const it of items) {

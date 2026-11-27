@@ -7,20 +7,30 @@
  * OKLCH hue `h` is in degrees [0, 360).
  */
 
-export interface Rgb { r: number; g: number; b: number }
-export interface Oklab { L: number; a: number; b: number }
-export interface Oklch { L: number; C: number; h: number }
+export interface Rgb {
+  r: number;
+  g: number;
+  b: number;
+}
+export interface Oklab {
+  L: number;
+  a: number;
+  b: number;
+}
+export interface Oklch {
+  L: number;
+  C: number;
+  h: number;
+}
 
 const clamp = (x: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, x));
 export const normHue = (h: number): number => ((h % 360) + 360) % 360;
 
 // --- transfer function (IEC 61966-2-1) ---------------------------------
 
-export const srgbToLinear = (c: number): number =>
-  c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+export const srgbToLinear = (c: number): number => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 
-export const linearToSrgb = (c: number): number =>
-  c <= 0.0031308 ? 12.92 * c : 1.055 * Math.sign(c) * Math.abs(c) ** (1 / 2.4) - 0.055;
+export const linearToSrgb = (c: number): number => (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.sign(c) * Math.abs(c) ** (1 / 2.4) - 0.055);
 
 // --- OKLab -------------------------------------------------------------
 
@@ -47,8 +57,7 @@ export function oklabToLinearRgb({ L, a, b }: Oklab): [number, number, number] {
   ];
 }
 
-export const rgbToOklab = ({ r, g, b }: Rgb): Oklab =>
-  linearRgbToOklab(srgbToLinear(r), srgbToLinear(g), srgbToLinear(b));
+export const rgbToOklab = ({ r, g, b }: Rgb): Oklab => linearRgbToOklab(srgbToLinear(r), srgbToLinear(g), srgbToLinear(b));
 
 /** Unclamped: channels may fall outside [0, 1] for out-of-gamut colours. */
 export function oklabToRgb(lab: Oklab): Rgb {
@@ -112,7 +121,10 @@ export function hexToRgb(hex: string): Rgb {
 }
 
 export function rgbToHex({ r, g, b }: Rgb): string {
-  const to = (v: number): string => Math.round(clamp(v, 0, 1) * 255).toString(16).padStart(2, "0");
+  const to = (v: number): string =>
+    Math.round(clamp(v, 0, 1) * 255)
+      .toString(16)
+      .padStart(2, "0");
   return `#${to(r)}${to(g)}${to(b)}`;
 }
 

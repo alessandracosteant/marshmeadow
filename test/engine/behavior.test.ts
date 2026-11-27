@@ -1,13 +1,23 @@
 import { describe, expect, it } from "vitest";
 import {
-  BehaviorMachine, type BehaviorModel, isIrreducible, period, simulate, stationary, timeShare, validateModel,
+  BehaviorMachine,
+  type BehaviorModel,
+  isIrreducible,
+  period,
+  simulate,
+  stationary,
+  timeShare,
+  validateModel,
 } from "../../src/engine/behavior.ts";
 import { PONY_VARIANTS, ponyBehavior, ponySprite } from "../../src/engine/pets/pony.ts";
 import { createRng } from "../../src/engine/rng.ts";
 
 const twoState: BehaviorModel = {
   states: ["a", "b"],
-  P: [[0.5, 0.5], [0.25, 0.75]],
+  P: [
+    [0.5, 0.5],
+    [0.25, 0.75],
+  ],
   dwell: { a: { min: 1, max: 1 }, b: { min: 2, max: 4 } },
   events: { poke: { state: "x", priority: 2, duration: 1 }, nudge: { state: "y", priority: 1, duration: 1 } },
 };
@@ -27,16 +37,48 @@ describe("chain analysis", () => {
   });
 
   it("detects reducible and periodic chains", () => {
-    expect(isIrreducible([[1, 0], [0.5, 0.5]])).toBe(false);
+    expect(
+      isIrreducible([
+        [1, 0],
+        [0.5, 0.5],
+      ]),
+    ).toBe(false);
     expect(isIrreducible(twoState.P)).toBe(true);
-    expect(period([[0, 1], [1, 0]])).toBe(2);
-    expect(period([[0, 1, 0], [0, 0, 1], [1, 0, 0]])).toBe(3);
+    expect(
+      period([
+        [0, 1],
+        [1, 0],
+      ]),
+    ).toBe(2);
+    expect(
+      period([
+        [0, 1, 0],
+        [0, 0, 1],
+        [1, 0, 0],
+      ]),
+    ).toBe(3);
     expect(period(twoState.P)).toBe(1);
   });
 
   it("rejects rows that do not sum to 1 within 1e-9", () => {
-    expect(validateModel({ ...twoState, P: [[0.5, 0.5 + 2e-9], [0.25, 0.75]] })).toHaveLength(1);
-    expect(validateModel({ ...twoState, P: [[0.5, 0.5 + 5e-10], [0.25, 0.75]] })).toEqual([]);
+    expect(
+      validateModel({
+        ...twoState,
+        P: [
+          [0.5, 0.5 + 2e-9],
+          [0.25, 0.75],
+        ],
+      }),
+    ).toHaveLength(1);
+    expect(
+      validateModel({
+        ...twoState,
+        P: [
+          [0.5, 0.5 + 5e-10],
+          [0.25, 0.75],
+        ],
+      }),
+    ).toEqual([]);
   });
 });
 

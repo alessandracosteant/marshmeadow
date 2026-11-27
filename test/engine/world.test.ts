@@ -88,7 +88,6 @@ describe("scene", () => {
     expect(deviceScale(2, 0.25)).toBe(1);
   });
 
-
   it("loops or holds animation frames", () => {
     expect(frameIndex(4, 8, true, 2.3)).toBe(1);
     expect(frameIndex(10, 5, false, 3)).toBe(4);

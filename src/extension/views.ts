@@ -52,7 +52,12 @@ export class PetViews implements vscode.WebviewViewProvider {
       const msg = parseWebviewMessage(raw);
       if (msg?.type !== "ready") return;
       this.ready.add(view);
-      void view.webview.postMessage({ type: "init", pets: this.store.all(), settings: readSettings(), strings: webviewStrings() } satisfies HostMessage);
+      void view.webview.postMessage({
+        type: "init",
+        pets: this.store.all(),
+        settings: readSettings(),
+        strings: webviewStrings(),
+      } satisfies HostMessage);
       for (const m of this.pending) void view.webview.postMessage(m);
       this.pending = [];
     });

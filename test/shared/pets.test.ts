@@ -6,7 +6,14 @@ import { DEFAULT_SETTINGS, clampMaxPets, parseSettings } from "../../src/shared/
 
 const rng = () => createRng(42);
 const pet = (over: Partial<PetRecord> = {}): PetRecord => ({
-  id: "pet-1", name: "Pipa", species: "pony", variant: "winged", palette: "mint", seed: 7, accessories: [], ...over,
+  id: "pet-1",
+  name: "Pipa",
+  species: "pony",
+  variant: "winged",
+  palette: "mint",
+  seed: 7,
+  accessories: [],
+  ...over,
 });
 
 describe("pet records", () => {
@@ -56,7 +63,10 @@ describe("export / import", () => {
   it("explains what is wrong with a bad file", () => {
     expect(parsePetExport("{")).toMatchObject({ ok: false, error: expect.stringMatching(/JSON/) });
     expect(parsePetExport('{"format":"other"}')).toMatchObject({ ok: false });
-    expect(parsePetExport('{"format":"marshmeadow-pets","version":2,"pets":[]}')).toMatchObject({ ok: false, error: expect.stringMatching(/newer version/) });
+    expect(parsePetExport('{"format":"marshmeadow-pets","version":2,"pets":[]}')).toMatchObject({
+      ok: false,
+      error: expect.stringMatching(/newer version/),
+    });
   });
 
   it("skips broken pets but keeps the good ones", () => {
@@ -74,11 +84,20 @@ describe("export / import", () => {
 
 describe("messages", () => {
   it("accepts well-formed host messages", () => {
-    const init: HostMessage = { type: "init", pets: [pet()], settings: DEFAULT_SETTINGS, strings: { ...DEFAULT_STRINGS, here: "Qui: {0}." } };
+    const init: HostMessage = {
+      type: "init",
+      pets: [pet()],
+      settings: DEFAULT_SETTINGS,
+      strings: { ...DEFAULT_STRINGS, here: "Qui: {0}." },
+    };
     expect(parseHostMessage(init)).toEqual(init);
     expect(parseHostMessage({ type: "throwStar", extra: 1 })).toEqual({ type: "throwStar" });
     expect(parseHostMessage({ type: "reaction", kind: "errorsCleared" })).toEqual({ type: "reaction", kind: "errorsCleared" });
-    expect(parseHostMessage({ type: "pamper", action: "bath", petId: "pet-1" })).toEqual({ type: "pamper", action: "bath", petId: "pet-1" });
+    expect(parseHostMessage({ type: "pamper", action: "bath", petId: "pet-1" })).toEqual({
+      type: "pamper",
+      action: "bath",
+      petId: "pet-1",
+    });
     expect(parseHostMessage({ type: "init", pets: [], settings: {}, strings: { here: 42 } })).toMatchObject({ strings: DEFAULT_STRINGS });
   });
 

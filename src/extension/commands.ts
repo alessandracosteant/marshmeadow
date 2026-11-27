@@ -1,7 +1,18 @@
 import * as vscode from "vscode";
 import { accessoriesFor } from "../engine/accessories.ts";
 import { createRng } from "../engine/rng.ts";
-import { NAME_MAX, type PetRecord, SPECIES, type Species, freshSeed, makePet, mergePets, parsePetExport, randomName, serializePets } from "../shared/pets.ts";
+import {
+  NAME_MAX,
+  type PetRecord,
+  SPECIES,
+  type Species,
+  freshSeed,
+  makePet,
+  mergePets,
+  parsePetExport,
+  randomName,
+  serializePets,
+} from "../shared/pets.ts";
 import { ENVIRONMENTS, clampMaxPets } from "../shared/settings.ts";
 import type { PetStore } from "./store.ts";
 import { type PetViews, activeViewId } from "./views.ts";
@@ -17,7 +28,10 @@ async function pickPet(store: PetStore, title: string): Promise<PetRecord | unde
     void vscode.window.showInformationMessage(t("There are no pets yet. Use + to add one."));
     return undefined;
   }
-  const pick = await vscode.window.showQuickPick(pets.map((p) => ({ label: p.name, description: describe(p), id: p.id })), { title });
+  const pick = await vscode.window.showQuickPick(
+    pets.map((p) => ({ label: p.name, description: describe(p), id: p.id })),
+    { title },
+  );
   return pets.find((p) => p.id === pick?.id);
 }
 
@@ -53,7 +67,8 @@ export function registerCommands(context: vscode.ExtensionContext, store: PetSto
     const name = await vscode.window.showInputBox({
       title: t("Add a pet (4/4): name"),
       value: randomName(createRng(freshSeed())),
-      validateInput: (v) => (v.trim().length === 0 ? t("Give your pet a name.") : v.length > NAME_MAX ? t("At most {0} characters.", NAME_MAX) : null),
+      validateInput: (v) =>
+        v.trim().length === 0 ? t("Give your pet a name.") : v.length > NAME_MAX ? t("At most {0} characters.", NAME_MAX) : null,
     });
     if (name === undefined) return;
     await store.set([...store.all(), makePet(species.id, variant.label, palette.label, name)]);
@@ -67,10 +82,9 @@ export function registerCommands(context: vscode.ExtensionContext, store: PetSto
       return;
     }
     const all = { label: `$(trash) ${t("Remove all pets")}`, id: "*" };
-    const pick = await vscode.window.showQuickPick(
-      [...pets.map((p) => ({ label: p.name, description: describe(p), id: p.id })), all],
-      { title: t("Remove a pet") },
-    );
+    const pick = await vscode.window.showQuickPick([...pets.map((p) => ({ label: p.name, description: describe(p), id: p.id })), all], {
+      title: t("Remove a pet"),
+    });
     if (!pick) return;
     if (pick.id === "*") return vscode.commands.executeCommand("marshmeadow.removeAllPets");
     await store.set(pets.filter((p) => p.id !== pick.id));
@@ -130,7 +144,12 @@ export function registerCommands(context: vscode.ExtensionContext, store: PetSto
   });
 
   reg("importPets", async () => {
-    const [file] = (await vscode.window.showOpenDialog({ title: t("Import pets"), canSelectMany: false, filters: { [t("Marshmeadow pets")]: ["json"] } })) ?? [];
+    const [file] =
+      (await vscode.window.showOpenDialog({
+        title: t("Import pets"),
+        canSelectMany: false,
+        filters: { [t("Marshmeadow pets")]: ["json"] },
+      })) ?? [];
     if (!file) return;
     // The only file Marshmeadow ever reads: one the user picked, in our own format.
     const result = parsePetExport(new TextDecoder().decode(await vscode.workspace.fs.readFile(file)));
@@ -143,7 +162,9 @@ export function registerCommands(context: vscode.ExtensionContext, store: PetSto
     await store.set(merged);
     const added = merged.length - before.length;
     const skipped = result.pets.length - added + result.skipped;
-    void vscode.window.showInformationMessage(skipped > 0 ? t("Imported {0} ({1} skipped).", count(added), skipped) : t("Imported {0}.", count(added)));
+    void vscode.window.showInformationMessage(
+      skipped > 0 ? t("Imported {0} ({1} skipped).", count(added), skipped) : t("Imported {0}.", count(added)),
+    );
   });
 
   reg("changeEnvironment", async () => {

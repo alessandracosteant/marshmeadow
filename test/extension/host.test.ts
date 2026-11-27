@@ -26,7 +26,10 @@ describe("activation", () => {
     boot();
     const declared = manifest.contributes.commands.map((c) => c.command).sort();
     expect([...fake.commands.keys()].sort()).toEqual(declared);
-    const views = Object.values(manifest.contributes.views).flat().map((v) => v.id).sort();
+    const views = Object.values(manifest.contributes.views)
+      .flat()
+      .map((v) => v.id)
+      .sort();
     expect([...fake.providers.keys()].sort()).toEqual(views);
   });
 

@@ -102,7 +102,7 @@ describe("thrown star", () => {
     }
     const t0 = Math.sqrt((2 * 200) / p.g);
     expect(s.resting).toBe(true);
-    expect(t / (t0 * (1 + e) / (1 - e))).toBeCloseTo(1, 2);
+    expect(t / ((t0 * (1 + e)) / (1 - e))).toBeCloseTo(1, 2);
   });
 
   it("stays inside the walls and on or above the floor", () => {

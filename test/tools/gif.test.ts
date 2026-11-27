@@ -66,7 +66,10 @@ describe("GIF LZW", () => {
 describe("encodeGif", () => {
   it("writes header, size, loop extension and trailer", () => {
     const red = new Uint8Array([255, 0, 0, 255, 0, 0, 255, 255]);
-    const gif = encodeGif(2, 1, [{ data: red, delayCs: 10 }, { data: red, delayCs: 10 }]);
+    const gif = encodeGif(2, 1, [
+      { data: red, delayCs: 10 },
+      { data: red, delayCs: 10 },
+    ]);
     expect(new TextDecoder().decode(gif.subarray(0, 6))).toBe("GIF89a");
     expect(gif[6]).toBe(2);
     expect(new TextDecoder().decode(gif)).toContain("NETSCAPE2.0");

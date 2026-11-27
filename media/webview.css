@@ -59,7 +59,10 @@ body {
 }
 
 @keyframes pop {
-  from { opacity: 0; transform: translate(-50%, -80%); }
+  from {
+    opacity: 0;
+    transform: translate(-50%, -80%);
+  }
 }
 
 .empty {
@@ -95,7 +98,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bubble { animation: none; }
+  .bubble {
+    animation: none;
+  }
 }
 
 .vscode-reduce-motion .bubble {

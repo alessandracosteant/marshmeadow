@@ -88,7 +88,17 @@ describe("validateSprite", () => {
 
 describe("rasterize", () => {
   it("scales pixels and leaves `.` transparent", () => {
-    const pal = { o: "#000000", b: "#ff0000", B: "#00ff00", h: "#0000ff", m: "#111111", M: "#222222", e: "#333333", w: "#ffffff", c: "#444444" };
+    const pal = {
+      o: "#000000",
+      b: "#ff0000",
+      B: "#00ff00",
+      h: "#0000ff",
+      m: "#111111",
+      M: "#222222",
+      e: "#333333",
+      w: "#ffffff",
+      c: "#444444",
+    };
     const img = rasterize([".b"], pal, 2);
     expect(img.width).toBe(4);
     expect(img.height).toBe(2);

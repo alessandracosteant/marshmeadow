@@ -27,7 +27,12 @@ function sheet(style: OutlineStyle, scale: number): { w: number; h: number; data
     if (errors.length) throw new Error(errors.join("\n"));
     const all = composeAll(def);
     for (const name of PALETTES) {
-      rows.push({ pal: seedPalette(PONY_PALETTES[name], style), frames: Object.values(all).flat().map((f) => [...f.grid]) });
+      rows.push({
+        pal: seedPalette(PONY_PALETTES[name], style),
+        frames: Object.values(all)
+          .flat()
+          .map((f) => [...f.grid]),
+      });
     }
   }
   const cell = 24 * scale + GAP * scale;

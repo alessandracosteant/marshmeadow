@@ -10,15 +10,7 @@ import { standardAnimations } from "./common.ts";
 const LEGS = { layer: "feet", stand: "feetStand", stepA: "feetStepA", stepB: "feetStepB", tuck: "feetTuck" };
 
 const bunParts: Record<string, Grid> = {
-  ears: [
-    "..oo.....ooo..",
-    ".ohho...ohhmo.",
-    ".ohmo..ohmooo.",
-    ".ohmo..ohmo...",
-    ".ohmo..ohmo...",
-    ".obmo..obmo...",
-    ".obmo..obmo...",
-  ],
+  ears: ["..oo.....ooo..", ".ohho...ohhmo.", ".ohmo..ohmooo.", ".ohmo..ohmo...", ".ohmo..ohmo...", ".obmo..obmo...", ".obmo..obmo..."],
   head: [
     "...oooooooo...",
     ".oohhhhhhhhoo.",
@@ -33,14 +25,7 @@ const bunParts: Record<string, Grid> = {
     "..oBBBBBBBBo..",
     "...oooooooo...",
   ],
-  body: [
-    ".oooooooooo.",
-    "ohhbbbbbbbbo",
-    "obbbbbbbbbbo",
-    "obbbbbbbbbBo",
-    ".oBBBBBBBBo.",
-    "..oooooooo..",
-  ],
+  body: [".oooooooooo.", "ohhbbbbbbbbo", "obbbbbbbbbbo", "obbbbbbbbbBo", ".oBBBBBBBBo.", "..oooooooo.."],
   tail: [".o.o.", "omomo", "ommmo", ".omo.", "..o.."],
   feetStand: ["..obo....obo..", "..omo....omo..", "..ooo....ooo.."],
   feetStepA: ["..obo....obo..", ".omo......omo.", ".ooo......ooo."],
