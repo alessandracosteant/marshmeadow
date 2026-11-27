@@ -25,6 +25,12 @@ npm run package            # builds marshmeadow-x.y.z.vsix
 
 Tooling such as `npm run sprites:preview` and `npm run demo:gif` writes PNGs and GIFs into `preview/`.
 
+The README images in `docs/media/` are made by the engine too:
+
+- `npm run demo:gif -- --readme` makes `demo.gif`.
+- `node scripts/readme-art.ts` draws the art layers.
+- `python scripts/readme-art.py DancingScript.ttf Quicksand.ttf` adds the lettering and writes `banner.png` and `cast.png`. It needs Pillow and the two OFL fonts from Google Fonts.
+
 ## Add a pet in one file
 
 A pet is a single TypeScript file in `src/engine/pets/`. Its sprite is written as code: a grid of characters, where each character is a palette slot.

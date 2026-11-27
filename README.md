@@ -1,8 +1,16 @@
-# Marshmeadow Pets
+<p align="center">
+  <img src="docs/media/banner.png" alt="Marshmeadow Pets: pastel ponies, a marshmallow kitten and a chibi bunny in a sugar castle world under a rainbow" width="100%">
+</p>
 
-**Original pastel pixel pets that live in your editor.** Ponies, marshmallow kittens and chibi bunnies trot, hop, fly, nap and chase the stars you throw. They live in a sugar castle under a rainbow, on a meadow, on a cloud floor or in a starlit dream.
+<p align="center">
+  <b>Original pastel pixel pets that live in your editor.</b><br>
+  Ponies, marshmallow kittens and chibi bunnies trot, hop, fly, nap and chase the stars you throw,<br>
+  in a sugar castle under a rainbow, on a meadow, on a cloud floor or in a starlit dream.
+</p>
 
-![Marshmeadow pets playing in the sugar-castle world](docs/media/demo.gif)
+<p align="center">
+  <img src="docs/media/demo.gif" alt="The pets playing: a star is thrown and they race to catch it" width="90%">
+</p>
 
 ## Install
 
@@ -21,6 +29,10 @@ It also runs on the web, for example on vscode.dev.
 - All commands are in the Command Palette, under "Marshmeadow".
 
 ## The cast
+
+<p align="center">
+  <img src="docs/media/cast.png" alt="Trotter pony, winged pony, horned pony, marsh kitten and chibi bunny" width="100%">
+</p>
 
 | Pet            | Variants                                                                                              | Colours                                           |
 | -------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
@@ -63,6 +75,8 @@ Copy `src/engine/pets/kawaii.ts`, draw your pet's parts as character grids, set 
 ## Privacy
 
 Marshmeadow makes no network requests, collects no telemetry and never reads your files. Work reactions only use events and counts: "a file was saved", "the number of errors is now 0". The only file it ever opens is a pets file you choose in _Import Pets_.
+
+<p align="center"><sub>Made with pastel pixels and a lot of care. Lettering in the images: Dancing Script and Quicksand (SIL Open Font License).</sub></p>
 
 ## License
 

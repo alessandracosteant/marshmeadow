@@ -7,6 +7,10 @@
   "publisher": "alessandracosteant",
   "license": "MIT",
   "icon": "media/icon.png",
+  "galleryBanner": {
+    "color": "#FBE3EF",
+    "theme": "light"
+  },
   "engines": {
     "vscode": "^1.90.0",
     "node": ">=26"
