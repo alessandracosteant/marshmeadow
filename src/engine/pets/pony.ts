@@ -2,6 +2,7 @@
  * Pastel pony: bean-shaped body, short legs, cloud-shaped mane and tail.
  * Variants: trotter, winged, horned. No marks on the flank, ever.
  */
+import type { BehaviorModel } from "../behavior.ts";
 import { bob, blinkAt, legCycle, withAll, zip } from "../sprite/derive.ts";
 import type { Animation, FrameOps, Grid, Placement, SpriteDef } from "../sprite/types.ts";
 
@@ -187,5 +188,54 @@ export function ponySprite(variant: PonyVariant): SpriteDef {
     rest: Object.fromEntries(layers.map((l) => [l, rest[l] as Placement])),
     anchors: { head: { layer: "head", x: 5, y: 0 }, neck: { layer: "head", x: 1, y: 9 } },
     animations: animations(upper, variant),
+  };
+}
+
+const PONY_EVENTS: BehaviorModel["events"] = {
+  // A thrown star beats everything; petting beats work reactions.
+  chaseStar: { state: "chase", priority: 3, duration: 6 },
+  petted: { state: "hop", priority: 2, duration: 0.5 },
+  celebrate: { state: "happy", priority: 1, duration: 2 },
+  fileSaved: { state: "happy", priority: 1, duration: 1 },
+};
+
+/** Ground ponies trot and hop; the winged one swaps some walking for flying. */
+export function ponyBehavior(variant: PonyVariant): BehaviorModel {
+  const dwell = {
+    idle: { min: 3, max: 8 },
+    walk: { min: 4, max: 10 },
+    hop: { min: 0.5, max: 0.5 },
+    sit: { min: 6, max: 15 },
+    sleep: { min: 20, max: 40 },
+    fly: { min: 4, max: 9 },
+  };
+  if (variant === "winged") {
+    return {
+      //       idle  walk   hop   sit  sleep  fly
+      states: ["idle", "walk", "hop", "sit", "sleep", "fly"],
+      P: [
+        [0, 0.35, 0.1, 0.2, 0.1, 0.25],
+        [0.45, 0, 0.2, 0.15, 0, 0.2],
+        [0.3, 0.3, 0, 0, 0, 0.4],
+        [0.6, 0.2, 0, 0, 0.2, 0],
+        [0.7, 0, 0, 0.3, 0, 0],
+        [0.5, 0.3, 0.2, 0, 0, 0],
+      ],
+      dwell,
+      events: PONY_EVENTS,
+    };
+  }
+  return {
+    //       idle  walk   hop   sit  sleep
+    states: ["idle", "walk", "hop", "sit", "sleep"],
+    P: [
+      [0, 0.5, 0.15, 0.25, 0.1],
+      [0.5, 0, 0.3, 0.2, 0],
+      [0.4, 0.6, 0, 0, 0],
+      [0.6, 0.2, 0, 0, 0.2],
+      [0.7, 0, 0, 0.3, 0],
+    ],
+    dwell,
+    events: PONY_EVENTS,
   };
 }
