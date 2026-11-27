@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderMeadow } from "../../src/engine/env/meadow.ts";
 import { renderSoftware } from "../../src/engine/render/soft.ts";
-import { buildScene, frameIndex, hitTest } from "../../src/engine/scene.ts";
+import { buildScene, deviceScale, frameIndex, hitTest } from "../../src/engine/scene.ts";
 import { type PetSpec, SPRITE, World } from "../../src/engine/world.ts";
 
 const specs: PetSpec[] = [
@@ -74,6 +74,16 @@ describe("world", () => {
 });
 
 describe("scene", () => {
+  it("rounds the device scale so art pixels are whole device pixels", () => {
+    // medium (s = 3) at 125 %: 3.75 -> 4 device px = 3.2 CSS px per art pixel
+    expect(deviceScale(3, 1.25)).toBe(4);
+    expect(4 / 1.25).toBeCloseTo(3.2, 12);
+    expect(deviceScale(2, 1.5)).toBe(3);
+    expect(deviceScale(3, 2)).toBe(6);
+    expect(deviceScale(2, 0.25)).toBe(1);
+  });
+
+
   it("loops or holds animation frames", () => {
     expect(frameIndex(4, 8, true, 2.3)).toBe(1);
     expect(frameIndex(10, 5, false, 3)).toBe(4);

@@ -4,27 +4,24 @@ _Last updated: 2026-11-27_
 
 | Phase | State |
 |---|---|
-| 0: Research | ✅ approved 2026-11-27 ([report](docs/phase-0-report.md)) |
+| 0: Research | ✅ approved 2026-11-27 |
 | 1: Engine (pure TS, TDD) | ✅ approved 2026-11-27, style `soft` |
-| 2: Extension MVP | ⏭️ next, not started |
+| 2: Extension MVP | 🛑 Checkpoint 2: `.vsix` + GIF, waiting for review |
 | 3: Content and magic | ⏳ |
 | 4: Quality and release | ⏳ |
 
-## Done (Phase 1)
-- `src/engine/`: `rng` (mulberry32), `color` (OKLCH, gamut, ramps, night, WCAG), `sprite/` (format, compose, blink/bob/legs/flip, validator, raster), `behavior` (semi-Markov), `physics/` (timestep, flight, star, steering, intercept, particles), `rainbow`.
-- Pony `trotter`/`winged`/`horned`, 6 palettes, 24×24, states idle/walk/sit/sleep/hop/happy (+fly).
-- `npm test` (102 tests), `npm run behavior-report`, `npm run sprites:preview`, PNG encoder in `src/tools/png.ts`.
-- [docs/math.md](docs/math.md), [LEARNING.md](LEARNING.md) (Phase 1 concepts).
+## Done (Phase 2)
+- Host (`src/extension/`): two webview views (Explorer/Panel via `position`), strict CSP + nonce, `globalState` store, 9 commands, 3 title buttons, first-run pony.
+- Webview (`src/webview/`): canvas, k = round(s·dpr), rAF + fixed timestep, 30 FPS cap, pause when hidden, live theme/reduced motion, pixel hit test, DOM bubble, roll call with aria-live.
+- Engine: `world.ts` (behaviour, walk/hop/fly, star chase with interception), `scene.ts` (display list), `env/meadow.ts` (day/night/HC), software renderer, GIF encoder.
+- 139 tests (host against a fake `vscode`); `npm run package` → `marshmeadow-0.0.0.vsix` (25 KiB).
+- Engine CPU at 30 FPS: 1/5/10 pets = 5/19/27 µs per frame (<0.1% of a core). Canvas cost not measured yet.
 
-## Decisions
-- 24×24 frames. In-frame motion is downward only; the jump height comes from physics.
-- Steering reaction τ = 0.1 s (no overshoot if τ ≤ R/(4·v_max)); rainbow C = 0.07 (blue limits it).
-
-- Post-checkpoint polish: 2×3 eyes, 2 px cheeks, accent-coloured hooves, mane glints, warm outline for `peach`; blink now only touches parts with eyes.
-
-## Next: Phase 2
-Start with the host/webview skeleton (two esbuild bundles, message union), then render the pony from `src/engine/` on a canvas.
+## Next
+- User: install the `.vsix` in VS Code and VSCodium, check the list in the checkpoint report.
+- Then Phase 3 (kawaii and royal species, 3 environments, dress-up, pamper, work reactions, l10n).
 
 ## Open items
-- Commits `c0cf67a` and `ce234ae` contain `Co-Authored-By`: rewriting them needs the user's ok before any push.
-- Phase 3: compare the pink "mochi kitten" with existing sticker characters. GitHub repo name not decided.
+- Not run here: real VS Code/VSCodium, `@vscode/test-web` (needs downloads). Canvas CPU to measure in Process Explorer.
+- `environment: auto` = strawberry-meadow until Phase 3 adds more environments.
+- Commits `c0cf67a`, `ce234ae` contain `Co-Authored-By`: rewrite only with the user's ok, before any push.

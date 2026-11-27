@@ -160,6 +160,23 @@ so they float up.
 - **Shimmer:** a slow travelling wave on lightness,
   `ΔL_i(t) = a·sin(2πt/T − i·k)`, with a = 0.02, T = 6 s and k = 0.6.
 
+## 8. Fractional device pixel ratio
+
+On a 125 % display, `devicePixelRatio = 1.25`. A sprite pixel asked to be
+s = 3 CSS px would cover 3.75 device pixels. That cannot be done: columns come out
+3, 4, 4, 4 pixels wide, and the sprite shimmers as it moves. We round the scale
+in device pixels instead:
+```
+k = max(1, round(s·dpr))        CSS size of one art pixel = k/dpr
+```
+*Our numbers:* s = 3 at dpr 1.25 gives k = 4 device pixels, which is 3.2 CSS px
+(+6.7 %). At dpr 2 we get k = 6, exactly 3 CSS px.
+- The canvas backing store is `round(cssWidth·dpr)` pixels.
+- The world is `ceil(width/k)` art pixels wide.
+- Every draw position is rounded to a whole device pixel.
+
+*Check:* `deviceScale` in `test/engine/world.test.ts`.
+
 ## Sources
 - B. Ottosson, "A perceptual color space for image processing", 2020. https://bottosson.github.io/posts/oklab/
 - W3C, CSS Color Module Level 4 (OKLab/OKLCH reference values). https://www.w3.org/TR/css-color-4/

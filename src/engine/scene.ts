@@ -28,6 +28,15 @@ export interface DrawItem {
 const frameCache = new Map<string, Grid>();
 const paletteCache = new Map<string, Palette>();
 
+/**
+ * Device pixels per art pixel for a requested CSS scale s: k = round(s * dpr),
+ * at least 1. Every art pixel is then a whole number of device pixels (no
+ * uneven columns); its CSS size is k / dpr, close to s.
+ */
+export function deviceScale(s: number, dpr: number): number {
+  return Math.max(1, Math.round(s * dpr));
+}
+
 export function outlineStyle(theme: ThemeKind): OutlineStyle {
   return theme === "hc-dark" || theme === "hc-light" ? "ink" : "soft";
 }

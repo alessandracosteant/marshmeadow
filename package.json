@@ -187,7 +187,8 @@
     "demo:gif": "node scripts/demo-gif.ts",
     "build": "node scripts/build.ts",
     "package": "node scripts/build.ts --production && vsce package --no-dependencies --skip-license --allow-missing-repository",
-    "vscode:prepublish": "node scripts/build.ts --production"
+    "vscode:prepublish": "node scripts/build.ts --production",
+    "bench": "node scripts/bench.ts"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

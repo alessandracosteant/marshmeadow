@@ -5,7 +5,7 @@
  */
 import { renderMeadow } from "../engine/env/meadow.ts";
 import { FixedTimestep } from "../engine/physics/timestep.ts";
-import { type DrawItem, type ThemeKind, buildScene, hitTest } from "../engine/scene.ts";
+import { type DrawItem, type ThemeKind, buildScene, deviceScale, hitTest } from "../engine/scene.ts";
 import { rasterize } from "../engine/sprite/raster.ts";
 import { SPRITE, World } from "../engine/world.ts";
 import { parseHostMessage, type WebviewMessage } from "../shared/messages.ts";
@@ -96,7 +96,7 @@ motionQuery.addEventListener("change", applyEnvironment);
 
 function layout(): void {
   dpr = window.devicePixelRatio || 1;
-  const nextK = Math.max(1, Math.round(PET_SIZES[settings.petSize] * dpr));
+  const nextK = deviceScale(PET_SIZES[settings.petSize], dpr);
   if (nextK !== k) sprites.clear();
   k = nextK;
   const w = Math.max(1, Math.round(canvas.clientWidth * dpr));

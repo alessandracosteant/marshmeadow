@@ -26,5 +26,7 @@ Brief: [.claude/brief.md](.claude/brief.md) (Italian, written as `sugarcloud`; t
 
 ## Environment and commands
 - Node via fnm on the host: `export PATH=~/.local/share/fnm:$PATH; eval "$(fnm env)"; fnm use`. Claude Code runs outside the VSCodium Flatpak.
-- `npm test` (vitest, dot reporter) · `npm run typecheck` · `npm run behavior-report` · `npm run sprites:preview` (PNGs in `preview/`).
+- `npm test` (vitest, dot reporter) · `npm run typecheck` (engine, webview, host) · `npm run behavior-report` · `npm run sprites:preview` / `npm run demo:gif` (into `preview/`) · `npm run bench`.
+- `npm run build` (3 esbuild bundles into `dist/`) · `npm run package` (production build + `.vsix`, never publishes).
+- Layout: `src/engine/` pure TS (no DOM) · `src/shared/` messages, settings, export schema · `src/webview/` canvas · `src/extension/` host (no Node APIs: must also run on the web). Tests use a fake `vscode` (`test/extension/vscode-fake.ts`).
 - Engine is pure TS in `src/engine/` (no DOM). Scripts run as `.ts` directly on Node 26 (`erasableSyntaxOnly`: no enums, no parameter properties).

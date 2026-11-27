@@ -134,5 +134,49 @@ l'arcobaleno usa C = 0.07. È la tinta più debole a decidere per tutte.
 
 **Test.** `test/engine/rainbow.test.ts`.
 
-## In arrivo (Fase 2)
-Host, webview e CSP · DPR frazionario · specificità CSS.
+## Host, webview e CSP
+**Intuizione.** L'estensione vive in due mondi separati.
+- **L'host** (Node, o un web worker sul web) ha le API di VS Code ma non ha DOM.
+- **Il webview** è una pagina isolata con il canvas e non ha API di VS Code.
+
+I due mondi si parlano solo con messaggi, e ognuno valida quelli che riceve.
+La CSP è la lista di ciò che la pagina può caricare: noi partiamo da "niente".
+
+**Formula.** `default-src 'none'; img-src ${cspSource} data: blob:; style-src ${cspSource}; script-src 'nonce-N'`,
+con N casuale a ogni caricamento.
+
+**Esempio.** Uno `<script>` iniettato senza il nonce non viene eseguito.
+`{type: "eval"}` viene scartato da `parseHostMessage`.
+
+**Test.** `test/extension/host.test.ts` (CSP e handshake ready → init) e
+`test/shared/pets.test.ts` (messaggi).
+
+## DPR frazionario
+**Intuizione.** Un pixel della pixel art deve coprire un numero intero di pixel
+dello schermo. Altrimenti alcune colonne vengono larghe 3 e altre 4, e lo sprite
+"trema" quando si muove.
+
+**Formula.** `k = round(s·dpr)` pixel di schermo per ogni pixel d'arte; la
+dimensione CSS è `k/dpr`.
+
+**Esempio.** Con zoom al 125 % e taglia medium (s = 3): 3.75 → k = 4, cioè 3.2 px
+CSS, il 6.7 % più grande. Con dpr 2: k = 6, esattamente 3 px.
+
+**Test.** `test/engine/world.test.ts`, "rounds the device scale…".
+
+## Specificità CSS
+**Intuizione.** Quando due regole CSS colpiscono lo stesso elemento, vince la più
+*specifica*. Solo a parità di specificità decide l'ordine nel file. Con il tema
+ad alto contrasto chiaro, il body ha *due* classi.
+
+**Formula.** La specificità si conta come (id, classi, tipi):
+- `.vscode-high-contrast .bubble` vale (0,2,0);
+- `.vscode-high-contrast.vscode-high-contrast-light .bubble` vale (0,3,0), e
+  vince sempre.
+
+**Esempio.** In `media/webview.css` la regola per l'alto contrasto chiaro sta
+*prima* di quella generica e vince comunque: il bordo del fumetto è blu
+(`#0f4a85`) e non arancione.
+
+**Test.** Da verificare a mano nell'editor con un tema "High Contrast Light".
+Un test automatico arriverà con `@vscode/test-electron` in Fase 4.
