@@ -56,6 +56,12 @@
         "icon": "$(sparkle)"
       },
       {
+        "command": "marshmeadow.pamper",
+        "title": "Pamper",
+        "category": "Marshmeadow",
+        "icon": "$(heart)"
+      },
+      {
         "command": "marshmeadow.throwStar",
         "title": "Throw Star",
         "category": "Marshmeadow",
@@ -98,6 +104,26 @@
           "command": "marshmeadow.removePet",
           "when": "view == marshmeadow.explorerView || view == marshmeadow.panelView",
           "group": "navigation@3"
+        },
+        {
+          "command": "marshmeadow.dressUp",
+          "when": "view == marshmeadow.explorerView || view == marshmeadow.panelView",
+          "group": "2_pets@1"
+        },
+        {
+          "command": "marshmeadow.pamper",
+          "when": "view == marshmeadow.explorerView || view == marshmeadow.panelView",
+          "group": "2_pets@2"
+        },
+        {
+          "command": "marshmeadow.rollCall",
+          "when": "view == marshmeadow.explorerView || view == marshmeadow.panelView",
+          "group": "2_pets@3"
+        },
+        {
+          "command": "marshmeadow.changeEnvironment",
+          "when": "view == marshmeadow.explorerView || view == marshmeadow.panelView",
+          "group": "3_world@1"
         }
       ]
     },
@@ -187,6 +213,23 @@
           "maximum": 30,
           "default": 10,
           "description": "The most pets you can have at once."
+        },
+        "marshmeadow.reactions.onSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "A pet does a happy little dance when you save a file."
+        },
+        "marshmeadow.reactions.onErrorsCleared": {
+          "type": "boolean",
+          "default": true,
+          "description": "A rainbow appears when the number of errors goes back to zero."
+        },
+        "marshmeadow.breakReminderMinutes": {
+          "type": "integer",
+          "default": 0,
+          "minimum": 0,
+          "maximum": 240,
+          "description": "Every this many minutes a pet gently suggests a stretch. 0 turns it off."
         }
       }
     }

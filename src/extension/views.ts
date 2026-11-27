@@ -1,5 +1,5 @@
 import * as vscode from "vscode";
-import { type HostMessage, parseWebviewMessage } from "../shared/messages.ts";
+import { type HostMessage, type WebviewStrings, parseWebviewMessage } from "../shared/messages.ts";
 import { type ViewSettings, parseSettings } from "../shared/settings.ts";
 import { webviewHtml } from "./html.ts";
 import type { PetStore } from "./store.ts";
@@ -9,6 +9,17 @@ export const VIEW_IDS = { explorer: "marshmeadow.explorerView", panel: "marshmea
 export function readSettings(): ViewSettings {
   const c = vscode.workspace.getConfiguration("marshmeadow");
   return parseSettings({ environment: c.get("environment"), petSize: c.get("petSize"), particles: c.get("particles") });
+}
+
+export function webviewStrings(): WebviewStrings {
+  const t = vscode.l10n.t;
+  return {
+    // Keep "{0}" for the webview to fill with the names: pass it through as the argument.
+    here: t("Here: {0}.", "{0}"),
+    noPets: t("No pets yet."),
+    brushHint: t("Brush a pet: move the pointer back and forth over it."),
+    breakTime: t("Time for a little stretch?"),
+  };
 }
 
 export function activeViewId(): string {
@@ -35,12 +46,13 @@ export class PetViews implements vscode.WebviewViewProvider {
       view.webview,
       view.webview.asWebviewUri(vscode.Uri.joinPath(dist, "webview.js")),
       view.webview.asWebviewUri(vscode.Uri.joinPath(media, "webview.css")),
+      { stage: vscode.l10n.t("Your Marshmeadow pets"), empty: vscode.l10n.t("There are no pets yet. Use + to add one.") },
     );
     view.webview.onDidReceiveMessage((raw: unknown) => {
       const msg = parseWebviewMessage(raw);
       if (msg?.type !== "ready") return;
       this.ready.add(view);
-      void view.webview.postMessage({ type: "init", pets: this.store.all(), settings: readSettings() } satisfies HostMessage);
+      void view.webview.postMessage({ type: "init", pets: this.store.all(), settings: readSettings(), strings: webviewStrings() } satisfies HostMessage);
       for (const m of this.pending) void view.webview.postMessage(m);
       this.pending = [];
     });

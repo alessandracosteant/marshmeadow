@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ENVIRONMENT_IDS, renderEnvironment, resolveEnvironment } from "../../src/engine/env/index.ts";
 import { DRIFT_SPEED, driftX, parallaxItems } from "../../src/engine/env/parallax.ts";
 import { renderMeadow } from "../../src/engine/env/meadow.ts";
+import { BrushMeter } from "../../src/engine/pamper.ts";
+import { rainbowAlpha, rainbowOverlay } from "../../src/engine/rainbow-overlay.ts";
 import { renderSoftware } from "../../src/engine/render/soft.ts";
 import { buildScene, deviceScale, frameIndex, hitTest } from "../../src/engine/scene.ts";
 import { type PetSpec, SPRITE, World } from "../../src/engine/world.ts";
@@ -185,5 +187,48 @@ describe("meadow and software renderer", () => {
     for (const it of items) Object.values(it.palette).forEach((c) => allowed.add(c));
     const img = renderSoftware(bg, items, 2);
     for (let i = 0; i < img.data.length; i += 4) expect(allowed.has(hex(img.data[i]!, img.data[i + 1]!, img.data[i + 2]!))).toBe(true);
+  });
+});
+
+describe("pamper and reactions", () => {
+  it("brushing counts only steady strokes over the pet", () => {
+    const m = new BrushMeter();
+    let fired = false;
+    // 60 updates per second, 1 px each = 60 px/s, above the 40 px/s threshold.
+    // r(t) = 60(1 - e^(-t/0.4)) passes 40 at t = 0.4 ln 3 = 0.44 s, then must hold 0.8 s.
+    for (let i = 0; i < 90 && !fired; i++) fired = m.add(1, 1 / 60);
+    expect(fired).toBe(true);
+    const slow = new BrushMeter();
+    let any = false;
+    for (let i = 0; i < 600; i++) any ||= slow.add(0.3, 1 / 60); // 18 px/s: a gentle hover, not a brush
+    expect(any).toBe(false);
+  });
+
+  it("brushing reaches its smoothed rate: r(t) = v (1 - e^(-t/tau))", () => {
+    const m = new BrushMeter();
+    for (let i = 0; i < 24; i++) m.add(1, 1 / 60); // t = 0.4 s = tau
+    expect(m.rate).toBeCloseTo(60 * (1 - Math.exp(-1)), 6);
+  });
+
+  it("bath bubbles float up; treats drop crumbs", () => {
+    const w = world();
+    w.pamper("a", "bath");
+    for (let i = 0; i < 60; i++) w.step(1 / 60);
+    const bubbles = w.fx.items.filter((p) => p.alive && p.kind === 5);
+    expect(bubbles.length).toBeGreaterThan(0);
+    expect(bubbles.every((b) => b.ay < 0)).toBe(true);
+  });
+
+  it("errors cleared: a rainbow for a few seconds and everyone celebrates", () => {
+    const w = world();
+    w.errorsCleared(4);
+    w.step(1 / 60);
+    expect(w.rainbowLeft).toBeGreaterThan(3.9);
+    expect(w.pets.every((p) => p.machine.state === "happy")).toBe(true);
+    expect(rainbowAlpha(0.25)).toBeCloseTo(0.5, 9);
+    expect(rainbowAlpha(2)).toBe(1);
+    expect(rainbowAlpha(3.5)).toBeCloseTo(0.5, 9);
+    const img = rainbowOverlay(100, 50, 1, false);
+    expect(img.data.some((v, i) => i % 4 === 3 && v === 255)).toBe(true);
   });
 });

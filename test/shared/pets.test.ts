@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createRng } from "../../src/engine/rng.ts";
-import { type HostMessage, parseHostMessage, parseWebviewMessage } from "../../src/shared/messages.ts";
+import { DEFAULT_STRINGS, type HostMessage, parseHostMessage, parseWebviewMessage } from "../../src/shared/messages.ts";
 import { type PetRecord, makePet, mergePets, parsePet, parsePetExport, randomName, serializePets } from "../../src/shared/pets.ts";
 import { DEFAULT_SETTINGS, clampMaxPets, parseSettings } from "../../src/shared/settings.ts";
 
@@ -74,13 +74,18 @@ describe("export / import", () => {
 
 describe("messages", () => {
   it("accepts well-formed host messages", () => {
-    const init: HostMessage = { type: "init", pets: [pet()], settings: DEFAULT_SETTINGS };
+    const init: HostMessage = { type: "init", pets: [pet()], settings: DEFAULT_SETTINGS, strings: { ...DEFAULT_STRINGS, here: "Qui: {0}." } };
     expect(parseHostMessage(init)).toEqual(init);
     expect(parseHostMessage({ type: "throwStar", extra: 1 })).toEqual({ type: "throwStar" });
+    expect(parseHostMessage({ type: "reaction", kind: "errorsCleared" })).toEqual({ type: "reaction", kind: "errorsCleared" });
+    expect(parseHostMessage({ type: "pamper", action: "bath", petId: "pet-1" })).toEqual({ type: "pamper", action: "bath", petId: "pet-1" });
+    expect(parseHostMessage({ type: "init", pets: [], settings: {}, strings: { here: 42 } })).toMatchObject({ strings: DEFAULT_STRINGS });
   });
 
   it("rejects unknown types and bad payloads", () => {
     expect(parseHostMessage({ type: "eval", code: "1" })).toBeNull();
+    expect(parseHostMessage({ type: "reaction", kind: "explode" })).toBeNull();
+    expect(parseHostMessage({ type: "pamper", action: "scold", petId: "pet-1" })).toBeNull();
     expect(parseHostMessage({ type: "pets", pets: [{ id: 1 }] })).toBeNull();
     expect(parseHostMessage(null)).toBeNull();
     expect(parseWebviewMessage({ type: "ready" })).toEqual({ type: "ready" });

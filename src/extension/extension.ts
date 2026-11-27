@@ -2,6 +2,7 @@
 import * as vscode from "vscode";
 import { makePet } from "../shared/pets.ts";
 import { registerCommands } from "./commands.ts";
+import { registerReactions } from "./reactions.ts";
 import { PetStore } from "./store.ts";
 import { PetViews, VIEW_IDS, readSettings } from "./views.ts";
 
@@ -26,6 +27,7 @@ export function activate(context: vscode.ExtensionContext): void {
     }),
   );
   registerCommands(context, store, views);
+  registerReactions(context, views);
 }
 
 export function deactivate(): void {}

@@ -9,7 +9,9 @@ import { FixedTimestep } from "../engine/physics/timestep.ts";
 import { type DrawItem, type ThemeKind, buildScene, deviceScale, hitTest } from "../engine/scene.ts";
 import { rasterize } from "../engine/sprite/raster.ts";
 import { SPRITE, World } from "../engine/world.ts";
-import { parseHostMessage, type WebviewMessage } from "../shared/messages.ts";
+import { BrushMeter } from "../engine/pamper.ts";
+import { RAINBOW_SECONDS, rainbowAlpha, rainbowOverlay } from "../engine/rainbow-overlay.ts";
+import { DEFAULT_STRINGS, parseHostMessage, type WebviewMessage, type WebviewStrings } from "../shared/messages.ts";
 import type { PetRecord } from "../shared/pets.ts";
 import { DEFAULT_SETTINGS, PET_SIZES, type ViewSettings, parseSettings } from "../shared/settings.ts";
 
@@ -31,6 +33,7 @@ const canvas = document.getElementById("stage") as HTMLCanvasElement;
 const bubble = document.getElementById("bubble") as HTMLDivElement;
 const empty = document.getElementById("empty") as HTMLParagraphElement;
 const live = document.getElementById("live") as HTMLDivElement;
+const hint = document.getElementById("hint") as HTMLParagraphElement;
 const ctx = canvas.getContext("2d", { alpha: false }) as CanvasRenderingContext2D;
 
 const FRAME_MS = 1000 / 30;
@@ -38,6 +41,7 @@ const SAVE_EVERY_MS = 2000;
 const SPRITE_CACHE_MAX = 800;
 
 let settings: ViewSettings = DEFAULT_SETTINGS;
+let strings: WebviewStrings = DEFAULT_STRINGS;
 let pets: PetRecord[] = [];
 const world = new World(160, 60, Date.now() | 0);
 const timestep = new FixedTimestep();
@@ -141,8 +145,15 @@ function draw(alpha: number): void {
   if (!background) background = toCanvas(renderEnvironment(env, world.width, world.height, world.groundY, theme, 7));
   ctx.drawImage(background, 0, 0, world.width * k, world.height * k);
   items = buildScene(world, theme, alpha);
-  const backdrop = parallaxItems(env, theme, world.width, world.groundY - 8, world.time, world.reducedMotion);
-  for (const it of [...backdrop, ...items]) {
+  for (const it of parallaxItems(env, theme, world.width, world.groundY - 8, world.time, world.reducedMotion)) {
+    ctx.drawImage(sprite(it), Math.round(it.x * k), Math.round(it.y * k));
+  }
+  if (world.rainbowLeft > 0) {
+    const t = RAINBOW_SECONDS - world.rainbowLeft;
+    ctx.globalAlpha = 0.85 * rainbowAlpha(t);
+    ctx.drawImage(toCanvas(rainbowOverlay(world.width, world.groundY, t, world.reducedMotion)), 0, 0, world.width * k, world.groundY * k);
+  }
+  for (const it of items) {
     ctx.globalAlpha = it.alpha;
     ctx.drawImage(sprite(it), Math.round(it.x * k), Math.round(it.y * k));
   }
@@ -180,8 +191,47 @@ function petAt(e: PointerEvent | MouseEvent): string | null {
   return hitTest(items, (e.offsetX * dpr) / k, (e.offsetY * dpr) / k);
 }
 
+// --- brushing (pamper mode) ----------------------------------------------
+
+const BRUSH_MS = 20_000;
+let brushUntil = 0;
+let lastPointer: { x: number; y: number; t: number } | null = null;
+const meters = new Map<string, BrushMeter>();
+
+function startBrushing(): void {
+  brushUntil = performance.now() + BRUSH_MS;
+  meters.clear();
+  canvas.classList.add("brushing");
+  hint.textContent = strings.brushHint;
+  hint.hidden = false;
+  live.textContent = strings.brushHint;
+}
+
+function brushMove(e: PointerEvent, id: string | null): void {
+  const now = performance.now();
+  if (now > brushUntil) {
+    if (brushUntil) {
+      brushUntil = 0;
+      canvas.classList.remove("brushing");
+      hint.hidden = true;
+    }
+    return;
+  }
+  const p = { x: (e.offsetX * dpr) / k, y: (e.offsetY * dpr) / k, t: now };
+  if (lastPointer && p.t > lastPointer.t) {
+    const d = Math.hypot(p.x - lastPointer.x, p.y - lastPointer.y);
+    const dt = (p.t - lastPointer.t) / 1000;
+    if (id && !meters.has(id)) meters.set(id, new BrushMeter());
+    for (const [petId, meter] of meters) {
+      if (meter.add(petId === id ? d : 0, dt)) world.pamper(petId, "brushed");
+    }
+  }
+  lastPointer = p;
+}
+
 canvas.addEventListener("pointermove", (e) => {
   const id = petAt(e);
+  brushMove(e, id);
   canvas.classList.toggle("pointing", id !== null);
   if (id && id !== bubbleFor) {
     const pet = pets.find((p) => p.id === id);
@@ -198,7 +248,7 @@ canvas.addEventListener("click", (e) => {
 });
 
 function rollCall(): void {
-  live.textContent = pets.length ? `Here: ${pets.map((p) => p.name).join(", ")}.` : "No pets yet.";
+  live.textContent = pets.length ? strings.here.replace("{0}", pets.map((p) => p.name).join(", ")) : strings.noPets;
   pets.forEach((p, i) => setTimeout(() => showBubble(p.id, `${p.name}!`, 1400), i * 1200));
 }
 
@@ -251,6 +301,7 @@ window.addEventListener("message", (e: MessageEvent<unknown>) => {
   switch (msg.type) {
     case "init":
       settings = msg.settings;
+      strings = msg.strings;
       applyEnvironment();
       layout();
       setPets(msg.pets);
@@ -268,6 +319,21 @@ window.addEventListener("message", (e: MessageEvent<unknown>) => {
       break;
     case "rollCall":
       rollCall();
+      break;
+    case "reaction":
+      if (msg.kind === "saved") world.fileSaved();
+      else if (msg.kind === "errorsCleared") world.errorsCleared(RAINBOW_SECONDS);
+      else if (pets.length) {
+        const p = pets[Math.floor(Math.random() * pets.length)];
+        if (p) showBubble(p.id, strings.breakTime, 6000);
+        live.textContent = strings.breakTime;
+      }
+      break;
+    case "brush":
+      startBrushing();
+      break;
+    case "pamper":
+      world.pamper(msg.petId, msg.action);
       break;
   }
   save();

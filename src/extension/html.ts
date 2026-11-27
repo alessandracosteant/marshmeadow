@@ -1,4 +1,4 @@
-import type * as vscode from "vscode";
+import * as vscode from "vscode";
 
 /** 32 random characters from crypto; a fresh nonce for every page load. */
 export function makeNonce(): string {
@@ -19,10 +19,14 @@ export function contentSecurityPolicy(cspSource: string, nonce: string): string 
   ].join("; ");
 }
 
-export function webviewHtml(webview: vscode.Webview, scriptUri: vscode.Uri, styleUri: vscode.Uri): string {
+export interface PageStrings { stage: string; empty: string }
+
+const escapeHtml = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c] ?? c);
+
+export function webviewHtml(webview: vscode.Webview, scriptUri: vscode.Uri, styleUri: vscode.Uri, text: PageStrings): string {
   const nonce = makeNonce();
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${escapeHtml(vscode.env.language)}">
 <head>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy(webview.cspSource, nonce)}">
@@ -31,9 +35,10 @@ export function webviewHtml(webview: vscode.Webview, scriptUri: vscode.Uri, styl
 <title>Marshmeadow</title>
 </head>
 <body>
-<canvas id="stage" role="img" aria-label="Your Marshmeadow pets"></canvas>
+<canvas id="stage" role="img" aria-label="${escapeHtml(text.stage)}"></canvas>
 <div id="bubble" class="bubble" hidden></div>
-<p id="empty" class="empty" hidden>No pets yet. Use + to add one.</p>
+<p id="empty" class="empty" hidden>${escapeHtml(text.empty)}</p>
+<p id="hint" class="hint" hidden></p>
 <div id="live" class="visually-hidden" aria-live="polite"></div>
 <script nonce="${nonce}" src="${scriptUri.toString()}"></script>
 </body>

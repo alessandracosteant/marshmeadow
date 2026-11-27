@@ -86,13 +86,14 @@ export const commands = {
 export const workspace = {
   workspaceFolders: undefined,
   getConfiguration: () => ({
-    get: (k: string) => fake.config[k],
+    get: (k: string, fallback?: unknown) => (k in fake.config ? fake.config[k] : fallback),
     update: async (k: string, v: unknown) => {
       fake.config[k] = v;
       fake.configChanged.fire({ affectsConfiguration: (s: string) => s === "marshmeadow" });
     },
   }),
   onDidChangeConfiguration: fake.configChanged.event,
+  onDidSaveTextDocument: (l: (e: unknown) => unknown) => diag.saved.event(l),
   fs: {
     writeFile: async (u: Uri, data: Uint8Array) => void fake.files.set(u.path, data),
     readFile: async (u: Uri) => fake.files.get(u.path) ?? new Uint8Array(),
@@ -130,3 +131,22 @@ export class Memento {
     this.data.set(k, v);
   }
 }
+
+export const l10n = {
+  t: (message: string, ...args: unknown[]): string => message.replace(/\{(\d+)\}/g, (_, i: string) => String(args[Number(i)])),
+};
+
+export const env = { language: "en" };
+
+export const DiagnosticSeverity = { Error: 0, Warning: 1, Information: 2, Hint: 3 };
+
+export const diag = {
+  current: [] as [Uri, { severity: number }[]][],
+  changed: new EventEmitter<unknown>(),
+  saved: new EventEmitter<unknown>(),
+};
+
+export const languages = {
+  getDiagnostics: () => diag.current,
+  onDidChangeDiagnostics: diag.changed.event,
+};

@@ -123,9 +123,13 @@ export class PetActor {
       case "chase":
         targetAlt = this.chase(world, dt);
         break;
-      case "happy":
-        this.emitEvery(world, dt, 0.35, this.sparkles ? FX.sparkle : FX.heart);
+      case "happy": {
+        const why = m.activeEvent;
+        if (why === "bath") this.emitEvery(world, dt, 0.12, FX.bubble, 0, -4);
+        else if (why === "treat") this.emitEvery(world, dt, 0.25, FX.crumb, this.facing * 8, -6);
+        else this.emitEvery(world, dt, 0.35, this.sparkles || why === "brushed" ? FX.sparkle : FX.heart);
         break;
+      }
       case "sleep":
         this.emitEvery(world, dt, 1.6, FX.zzz);
         break;
@@ -233,6 +237,8 @@ export class World {
   readonly fx = new ParticlePool(64);
   readonly rng: Rng;
   pets: PetActor[] = [];
+  /** Seconds left of the celebration rainbow (0 = none). */
+  rainbowLeft = 0;
   private starRest = 0;
   private fxSkip = 0;
 
@@ -286,6 +292,29 @@ export class World {
     }
     for (const p of this.pets) p.step(this, dt);
     this.fx.update(dt);
+    this.rainbowLeft = Math.max(0, this.rainbowLeft - dt);
+  }
+
+  pet(id: string): PetActor | undefined {
+    return this.pets.find((p) => p.spec.id === id);
+  }
+
+  /** Work reaction: a file was saved. One pet does a happy little dance. */
+  fileSaved(): void {
+    const p = this.pets.length ? this.rng.pick(this.pets) : undefined;
+    if (p?.machine.trigger("fileSaved")) this.burst(p.centre(this), FX.heart, 2);
+  }
+
+  /** Work reaction: errors back to zero. A rainbow and everyone celebrates. */
+  errorsCleared(seconds: number): void {
+    this.rainbowLeft = seconds;
+    for (const p of this.pets) p.machine.trigger("celebrate");
+  }
+
+  /** Pamper mode: "brushed", "treat" or "bath". */
+  pamper(id: string, action: "brushed" | "treat" | "bath"): boolean {
+    const p = this.pet(id);
+    return p ? p.machine.trigger(action) : false;
   }
 
   throwStar(): void {
@@ -314,8 +343,10 @@ export class World {
       this.fxSkip = (this.fxSkip + 1) % 3;
       if (this.fxSkip !== 0) return;
     }
-    const drift = kind === FX.trail ? 0 : -14;
-    this.fx.spawn(kind, x, y, this.rng.range(-4, 4), drift, kind === FX.trail ? 0.6 : 1.2);
+    // Bubbles get an upward push (negative ay) and live longer; crumbs fall.
+    if (kind === FX.bubble) this.fx.spawn(kind, x, y, this.rng.range(-6, 6), -4, 2, -18);
+    else if (kind === FX.crumb) this.fx.spawn(kind, x, y, this.rng.range(-8, 8), -10, 0.7, 60);
+    else this.fx.spawn(kind, x, y, this.rng.range(-4, 4), kind === FX.trail ? 0 : -14, kind === FX.trail ? 0.6 : 1.2);
   }
 
   burst(at: { x: number; y: number }, kind: FxKind, n: number): void {

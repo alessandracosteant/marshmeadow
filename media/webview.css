@@ -22,6 +22,26 @@ body {
   cursor: pointer;
 }
 
+#stage.brushing {
+  cursor: grab;
+}
+
+.hint {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 6px;
+  margin: 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--vscode-editorWidget-background);
+  color: var(--vscode-editorWidget-foreground);
+  border: 1px solid var(--vscode-editorWidget-border, transparent);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  pointer-events: none;
+}
+
 .bubble {
   position: absolute;
   transform: translate(-50%, -100%);

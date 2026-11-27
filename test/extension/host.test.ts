@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { activate } from "../../src/extension/extension.ts";
-import { Memento, Uri, fake, fakeView } from "./vscode-fake.ts";
+import { Memento, Uri, diag, fake, fakeView } from "./vscode-fake.ts";
 
 const manifest = JSON.parse(readFileSync("package.json", "utf8")) as {
   contributes: { commands: { command: string }[]; views: Record<string, { id: string }[]> };
@@ -66,7 +66,12 @@ describe("webview", () => {
     view.say({ type: "ready" });
     view.say({ type: "bogus" });
     expect(view.posted).toEqual([
-      { type: "init", pets: [expect.objectContaining({ species: "pony" })], settings: { environment: "auto", petSize: "medium", particles: "full" } },
+      {
+        type: "init",
+        pets: [expect.objectContaining({ species: "pony" })],
+        settings: { environment: "auto", petSize: "medium", particles: "full" },
+        strings: expect.objectContaining({ here: "Here: {0}." }),
+      },
       { type: "throwStar" },
     ]);
   });
@@ -155,5 +160,57 @@ describe("commands", () => {
     await run("spawnPet");
     const last = view.posted.at(-1) as { pets: unknown[] };
     expect(last.pets.at(-1)).toMatchObject({ species: "kawaii", variant: "marsh", palette: "vanilla", name: "Vani" });
+  });
+});
+
+describe("work reactions", () => {
+  const ready = () => {
+    const view = fakeView();
+    fake.providers.get("marshmeadow.explorerView")!.resolveWebviewView(view);
+    view.say({ type: "ready" });
+    return view;
+  };
+  const err = (n: number) => [[Uri.file("/a.ts"), Array.from({ length: n }, () => ({ severity: 0 }))]] as [Uri, { severity: number }[]][];
+
+  it("celebrates when errors go back to zero, counting severities only", () => {
+    diag.current = err(2);
+    boot();
+    const view = ready();
+    diag.current = [[Uri.file("/a.ts"), [{ severity: 1 }]]]; // a warning is not an error
+    diag.changed.fire(undefined);
+    expect(view.posted.at(-1)).toEqual({ type: "reaction", kind: "errorsCleared" });
+  });
+
+  it("can be switched off", () => {
+    diag.current = err(1);
+    fake.config["reactions.onErrorsCleared"] = false;
+    boot();
+    const view = ready();
+    diag.current = [];
+    diag.changed.fire(undefined);
+    expect(view.posted.some((m) => (m as { type: string }).type === "reaction")).toBe(false);
+  });
+
+  it("reacts to saves, at most once every 2 seconds", () => {
+    diag.current = [];
+    boot();
+    const view = ready();
+    diag.saved.fire({});
+    diag.saved.fire({});
+    expect(view.posted.filter((m) => (m as { type: string }).type === "reaction")).toHaveLength(1);
+  });
+
+  it("sends the brush and pamper actions to the webview", async () => {
+    diag.current = [];
+    const { globalState } = boot();
+    await tick();
+    const view = ready();
+    fake.answers.push("Brush");
+    await run("pamper");
+    expect(view.posted.at(-1)).toEqual({ type: "brush" });
+    const pet = globalState.get<{ id: string; name: string }[]>("marshmeadow.pets.v1")![0]!;
+    fake.answers.push("Bubble bath", pet.name);
+    await run("pamper");
+    expect(view.posted.at(-1)).toEqual({ type: "pamper", action: "bath", petId: pet.id });
   });
 });

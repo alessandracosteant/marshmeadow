@@ -197,6 +197,10 @@ export const PONY_EVENTS: BehaviorModel["events"] = {
   petted: { state: "hop", priority: 2, duration: 0.5 },
   celebrate: { state: "happy", priority: 1, duration: 2 },
   fileSaved: { state: "happy", priority: 1, duration: 1 },
+  // Pamper mode.
+  brushed: { state: "happy", priority: 2, duration: 1.5 },
+  treat: { state: "happy", priority: 2, duration: 2 },
+  bath: { state: "happy", priority: 2, duration: 3 },
 };
 
 /** Ground ponies trot and hop; the winged one swaps some walking for flying. */
