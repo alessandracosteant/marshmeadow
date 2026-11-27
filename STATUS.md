@@ -11,7 +11,7 @@ _Last updated: 2026-11-27_
 | 4: Quality and release | ⏳ |
 
 ## Done (Phase 3)
-- Species: kawaii `marsh` (renamed from mochi: too close to a sticker character), `bun`, `puff` (floats); royal `kitten`, `pup`. A registry drives them.
+- Species: kawaii `marsh` (renamed from mochi: too close to a sticker character) and `bun` (chibi bunny, redrawn on request). `puff` and the royal pets were removed on request. A registry drives the species.
 - Dress-up: `cape`, `pearls`, `bow`, `glasses`, `tiara` on head/neck/eyes anchors, z order, mirrored; Dress Up command. Marsh kittens wear the bow at the neck by default.
 - Worlds: `sugar-castle`, `strawberry-meadow`, `cotton-candy-sky`, `starlight-dream`; parallax clouds at v/z; `auto` = sugar-castle (light) / starlight-dream (dark).
 - Pamper: brushing (EMA of pointer speed over the pet), treat (crumbs), bubble bath (bubbles with ay < 0). Pamper command.

@@ -1,9 +1,8 @@
 /** Every species the engine knows: sprites, behaviour and palettes. */
 import type { BehaviorModel } from "../behavior.ts";
 import type { SpriteDef } from "../sprite/types.ts";
-import { bunSprite, puffSprite } from "./kawaii.ts";
+import { bunSprite } from "./kawaii.ts";
 import { MARSH_PALETTES, marshBehavior, marshSprite } from "./marsh.ts";
-import { ROYAL_PALETTES, ROYAL_VARIANTS, pupSprite, royalKittenSprite } from "./royal.ts";
 import type { PaletteSeed } from "./palettes.ts";
 import { PONY_PALETTES } from "./palettes.ts";
 import { PONY_EVENTS, PONY_VARIANTS, type PonyVariant, ponyBehavior, ponySprite } from "./pony.ts";
@@ -34,27 +33,16 @@ export const SPECIES_DEFS = {
   },
   kawaii: {
     label: "Kawaii friend",
-    variants: ["marsh", "bun", "puff"],
+    variants: ["marsh", "bun"],
     variantInfo: {
       marsh: "A marshmallow kitten that loves naps",
-      bun: "A lop-eared bunny with a heart-shaped tail",
-      puff: "A cloud-wool lamb that floats",
+      bun: "A chibi bunny with a heart-shaped tail",
     },
     palettes: MARSH_PALETTES,
-    sprite: (v) => (v === "bun" ? bunSprite() : v === "puff" ? puffSprite() : marshSprite()),
-    behavior: (v) => (v === "puff" ? ponyBehavior("winged") : v === "bun" ? ponyBehavior("trotter") : marshBehavior(PONY_EVENTS)),
-    winged: (v) => v === "puff",
-    sparkles: () => false,
-  },
-  royal: {
-    label: "Palace pet",
-    variants: ROYAL_VARIANTS,
-    variantInfo: { kitten: "A long-haired kitten with a fluffy ruff", pup: "A toy pup with long feathered ears" },
-    palettes: ROYAL_PALETTES,
-    sprite: (v) => (v === "pup" ? pupSprite() : royalKittenSprite()),
-    behavior: (v) => (v === "pup" ? ponyBehavior("trotter") : marshBehavior(PONY_EVENTS)),
+    sprite: (v) => (v === "bun" ? bunSprite() : marshSprite()),
+    behavior: (v) => (v === "bun" ? ponyBehavior("trotter") : marshBehavior(PONY_EVENTS)),
     winged: () => false,
-    sparkles: () => true,
+    sparkles: () => false,
   },
 } as const satisfies Record<string, SpeciesDef>;
 

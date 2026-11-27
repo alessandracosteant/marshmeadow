@@ -1,56 +1,60 @@
 /**
- * Kawaii friends beyond the marsh kitten:
- * - `bun`: a round bunny with lop ears and a heart-shaped tail;
- * - `puff`: a cloud-wool lamb that floats, legs dangling.
- * Original designs.
+ * `bun`: a chibi bunny seen three quarters (the face sits towards where it looks). A big round head with glossy
+ * eyes, pink cheeks and a pink nose; long ears with pink insides, the front
+ * one folded at the tip; a small chubby body and a heart-shaped tail.
+ * Original design.
  */
 import type { Grid, Placement, SpriteDef } from "../sprite/types.ts";
 import { standardAnimations } from "./common.ts";
 
-const LEGS = { layer: "legs", stand: "legsStand", stepA: "legsStepA", stepB: "legsStepB", tuck: "legsTuck" };
+const LEGS = { layer: "feet", stand: "feetStand", stepA: "feetStepA", stepB: "feetStepB", tuck: "feetTuck" };
 
 const bunParts: Record<string, Grid> = {
-  body: [
+  ears: [
+    "..oo.....ooo..",
+    ".ohho...ohhmo.",
+    ".ohmo..ohmooo.",
+    ".ohmo..ohmo...",
+    ".ohmo..ohmo...",
+    ".obmo..obmo...",
+    ".obmo..obmo...",
+  ],
+  head: [
     "...oooooooo...",
     ".oohhhhhhhhoo.",
     "ohhhbbbbbbbbbo",
-    "ohbbbbbbbbbbbo",
-    "obbbbbbbbbbbbo",
-    "obbbbbbbbbbbBo",
-    "obbbbbbbbbbBBo",
-    ".oBBBBBBBBBBo.",
-    "..oooooooooo..",
+    "ohhbbbbbbbbbbo",
+    "obbbbwebbbwebo",
+    "obbbbeebbbeebo",
+    "obbbbeebbbeebo",
+    "obbccbbbcbbbco",
+    "obbbbbbobobbbo",
+    ".obbbbbbbbbBo.",
+    "..oBBBBBBBBo..",
+    "...oooooooo...",
   ],
-  head: [
-    "...ooooo...",
-    ".oohhhhhoo.",
-    "ohhbbbbbbbo",
-    "ohbbbbbbbbo",
-    "obbbbbbewbo",
-    "obbbbbbeebo",
-    "obbbbbcbbco",
-    ".obbbbbbbo.",
-    "..oBBBBBo..",
-    "...ooooo...",
+  body: [
+    ".oooooooooo.",
+    "ohhbbbbbbbbo",
+    "obbbbbbbbbbo",
+    "obbbbbbbbbBo",
+    ".oBBBBBBBBo.",
+    "..oooooooo..",
   ],
-  // The near lop ear hangs over the side of the head; the far one peeks above it.
-  ear: [".oo..", "ohhoo", "ohbbo", ".obbo", ".obbo", ".obmo", ".obmo", ".ommo", "..omo", "..oo."],
-  earBack: [".oo.", "ohho", "ohbo"],
   tail: [".o.o.", "omomo", "ommmo", ".omo.", "..o.."],
-  legsStand: ["..obo....obo..", "..obbo...obbo.", "..oooo...oooo."],
-  legsStepA: ["..obo....obo..", ".obbo.....obbo", ".oooo.....oooo"],
-  legsStepB: ["..obo....obo..", "...obbo.obbo..", "...oooo.oooo.."],
-  legsTuck: ["..............", "..............", "..oooo...oooo."],
+  feetStand: ["..obo....obo..", "..omo....omo..", "..ooo....ooo.."],
+  feetStepA: ["..obo....obo..", ".omo......omo.", ".ooo......ooo."],
+  feetStepB: ["..obo....obo..", "...omo..omo...", "...ooo..ooo..."],
+  feetTuck: ["..............", "..............", "..ooo....ooo.."],
 };
 
 export function bunSprite(): SpriteDef {
   const rest: Record<string, Placement> = {
-    tail: { part: "tail", x: 1, y: 14 },
-    legs: { part: "legsStand", x: 4, y: 21 },
-    body: { part: "body", x: 4, y: 13 },
-    earBack: { part: "earBack", x: 15, y: 2 },
-    head: { part: "head", x: 10, y: 4 },
-    ear: { part: "ear", x: 10, y: 3 },
+    tail: { part: "tail", x: 2, y: 15 },
+    feet: { part: "feetStand", x: 5, y: 21 },
+    body: { part: "body", x: 6, y: 16 },
+    ears: { part: "ears", x: 5, y: 0 },
+    head: { part: "head", x: 5, y: 6 },
   };
   return {
     id: "kawaii-bun",
@@ -58,52 +62,9 @@ export function bunSprite(): SpriteDef {
     license: "MIT",
     size: 24,
     parts: bunParts,
-    layers: ["tail", "legs", "body", "earBack", "head", "ear"],
+    layers: ["tail", "feet", "body", "ears", "head"],
     rest,
-    anchors: { head: { layer: "head", x: 6, y: 0 }, neck: { layer: "head", x: 5, y: 9 }, eyes: { layer: "head", x: 6, y: 4 } },
-    animations: standardAnimations(["tail", "body", "earBack", "head", "ear"], LEGS, { wag: "tail" }),
-  };
-}
-
-const puffParts: Record<string, Grid> = {
-  body: [
-    "..ooo.ooo.ooo...",
-    ".ohhhohhhohhho..",
-    "ohhhhhhhhhhhhho.",
-    "ohhbbbbbbbbbbbo.",
-    ".obbbbbbbbbbbbbo",
-    "obbbbbbbbbbbbbo.",
-    ".obbbbbbbbbbbbbo",
-    "obbbbbbbbbbbbBo.",
-    ".oBbbBBbbBBbBBo.",
-    "..oo.ooo.ooo.o..",
-  ],
-  face: [".oooo.", "ommmmo", "ommemo", "omcmmo", ".ommo.", "..oo.."],
-  ear: ["ooo", "oMo", ".o."],
-  tail: [".oo", "ohho", ".oo."].map((r) => r.padEnd(4, ".")),
-  legsStand: ["..oMo...oMo.", "..oMo...oMo.", "..ooo...ooo."],
-  legsStepA: ["..oMo...oMo.", ".oMo.....oMo", ".ooo.....ooo"],
-  legsStepB: ["..oMo...oMo.", "...oMo.oMo..", "...ooo.ooo.."],
-  legsTuck: ["............", "............", "..ooo...ooo."],
-};
-
-export function puffSprite(): SpriteDef {
-  const rest: Record<string, Placement> = {
-    tail: { part: "tail", x: 1, y: 11 },
-    legs: { part: "legsStand", x: 4, y: 21 },
-    body: { part: "body", x: 3, y: 9 },
-    face: { part: "face", x: 15, y: 10 },
-    ear: { part: "ear", x: 14, y: 9 },
-  };
-  return {
-    id: "kawaii-puff",
-    author: "Marshmeadow contributors",
-    license: "MIT",
-    size: 24,
-    parts: puffParts,
-    layers: ["tail", "legs", "body", "face", "ear"],
-    rest,
-    anchors: { head: { layer: "face", x: 3, y: 0 }, neck: { layer: "face", x: 3, y: 5 }, eyes: { layer: "face", x: 3, y: 2 } },
-    animations: standardAnimations(["tail", "body", "face", "ear"], LEGS, { wag: "tail", float: true }),
+    anchors: { head: { layer: "head", x: 7, y: 0 }, neck: { layer: "head", x: 7, y: 11 }, eyes: { layer: "head", x: 8, y: 5 } },
+    animations: standardAnimations(["tail", "body", "ears", "head"], LEGS, { wag: "tail" }),
   };
 }

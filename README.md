@@ -1,6 +1,6 @@
 # Marshmeadow Pets
 
-Original pastel pixel pets that live in your editor: ponies and mochi kittens that trot, hop, fly, nap and chase the stars you throw.
+Original pastel pixel pets that live in your editor: ponies, marshmallow kittens and chibi bunnies that trot, hop, fly, nap and chase the stars you throw.
 
 > Work in progress: this is the first preview. A fuller README, screenshots and docs arrive with the first release.
 
