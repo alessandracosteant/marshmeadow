@@ -1,9 +1,8 @@
 /**
- * Art layers for the README and the Marketplace page, drawn by the engine:
- * - preview/art/banner-bg.png: the sugar-castle world with the cast, 5×;
- * - preview/art/pet-<id>.png: each featured pet with its accessories, 8×.
- * scripts/readme-art.py then adds the lettering (OFL fonts) and writes
- * docs/media/banner.png and docs/media/cast.png.
+ * Images for the README and the Marketplace page, drawn by the engine:
+ * - docs/media/hero.png: the sugar-castle world with the cast, no lettering;
+ * - preview/art/pet-<id>.png: each featured pet with its accessories, 8×,
+ *   which scripts/readme-art.py lays out with labels into docs/media/cast.png.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { renderEnvironment } from "../src/engine/env/index.ts";
@@ -76,8 +75,9 @@ mkdirSync("preview/art", { recursive: true });
   world.step(1 / 60);
   const bg = renderEnvironment("sugar-castle", world.width, world.height, world.groundY, "day", 11);
   const items = [...parallaxItems("sugar-castle", "day", world.width, world.groundY - 8, 3, true), ...buildScene(world, "day")];
-  const img = renderSoftware(bg, items, 5);
-  writeFileSync("preview/art/banner-bg.png", encodePng(img.width, img.height, img.data));
+  const img = renderSoftware(bg, items, 4);
+  mkdirSync("docs/media", { recursive: true });
+  writeFileSync("docs/media/hero.png", encodePng(img.width, img.height, img.data));
 }
 
 // Each pet alone on a transparent background.
@@ -100,4 +100,4 @@ writeFileSync(
     2,
   ),
 );
-console.log("preview/art: banner-bg.png, pet-*.png, featured.json");
+console.log("docs/media/hero.png; preview/art: pet-*.png, featured.json");

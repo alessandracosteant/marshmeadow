@@ -28,8 +28,8 @@ Tooling such as `npm run sprites:preview` and `npm run demo:gif` writes PNGs and
 The README images in `docs/media/` are made by the engine too:
 
 - `npm run demo:gif -- --readme` makes `demo.gif`.
-- `node scripts/readme-art.ts` draws the art layers.
-- `python scripts/readme-art.py DancingScript.ttf Quicksand.ttf` adds the lettering and writes `banner.png` and `cast.png`. It needs Pillow and the two OFL fonts from Google Fonts.
+- `node scripts/readme-art.ts` makes `hero.png`.
+- `python scripts/readme-art.py Jost.ttf` makes `cast.png`. It needs Pillow and the OFL font Jost from Google Fonts.
 
 ## Add a pet in one file
 

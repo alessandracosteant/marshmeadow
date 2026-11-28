@@ -6,6 +6,12 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-11-28
+
+### Changed
+
+- A calmer README and Marketplace page: the opening image is the scene alone, the cast sheet is set in Jost, and the text is shorter.
+
 ## [0.1.2] - 2026-11-28
 
 ### Added

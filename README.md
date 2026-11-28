@@ -1,83 +1,74 @@
 <p align="center">
-  <img src="docs/media/banner.png" alt="Marshmeadow Pets: pastel ponies, a marshmallow kitten and a chibi bunny in a sugar castle world under a rainbow" width="100%">
+  <img src="docs/media/hero.png" alt="Pastel ponies, a marshmallow kitten and a chibi bunny standing under a rainbow beside a sugar castle" width="100%">
 </p>
 
-<p align="center">
-  <b>Original pastel pixel pets that live in your editor.</b><br>
-  Ponies, marshmallow kittens and chibi bunnies trot, hop, fly, nap and chase the stars you throw,<br>
-  in a sugar castle under a rainbow, on a meadow, on a cloud floor or in a starlit dream.
-</p>
+# Marshmeadow Pets
+
+Small pastel pixel pets that live in a side panel of your editor. They wander, nap, hop when you click them and chase the stars you throw. Every pet and every world here was drawn for this project.
 
 <p align="center">
-  <img src="docs/media/demo.gif" alt="The pets playing: a star is thrown and they race to catch it" width="90%">
+  <img src="docs/media/demo.gif" alt="A star is thrown and the pets run and fly to catch it" width="88%">
 </p>
 
 ## Install
 
-- **VS Code:** search for "Marshmeadow Pets" in the Extensions view, or run `code --install-extension alessandracosteant.marshmeadow`.
-- **VSCodium and other editors using Open VSX:** search for "Marshmeadow Pets", or run `codium --install-extension alessandracosteant.marshmeadow`.
-- **From a `.vsix`:** in the Extensions view, open the `…` menu and choose _Install from VSIX…_.
+Search for **Marshmeadow Pets** in the Extensions view of VS Code, or in VSCodium and other editors that use Open VSX. You can also install a downloaded `.vsix` with _Extensions → … → Install from VSIX_. It works on the web too.
 
-It also runs on the web, for example on vscode.dev.
+## Using it
 
-## Use
+The pets appear in the **Marshmeadow** view in the Explorer. Set `marshmeadow.position` to `panel` to move them to the bottom panel.
 
-- Open the **Marshmeadow** view in the Explorer, or in the Panel if you set `marshmeadow.position` to `panel`.
-- The view's title bar has three buttons: **+** adds a pet, **★** throws a star, and the **bin** removes a pet. The `…` menu holds _Dress Up_, _Pamper_, _Roll Call_ and _Change Environment_.
-- Hover a pet to see its name. Click it for a happy hop.
+- **Title bar.** The view's buttons add a pet, throw a star and remove a pet.
+- **More actions.** The `…` menu holds _Dress Up_, _Pamper_, _Roll Call_ and _Change Environment_.
+- **Names and hops.** Hover a pet to read its name. Click it and it hops.
 - **Pamper.** Brush a pet by moving the pointer back and forth over it, give it a treat, or run a bubble bath.
-- All commands are in the Command Palette, under "Marshmeadow".
 
-## The cast
+## The pets
 
 <p align="center">
   <img src="docs/media/cast.png" alt="Trotter pony, winged pony, horned pony, marsh kitten and chibi bunny" width="100%">
 </p>
 
-| Pet            | Variants                                                                                              | Colours                                           |
-| -------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Pastel pony    | `trotter` trots and hops · `winged` flies with a trail of little stars · `horned` sparkles when happy | strawberry, mint, lemon, blueberry, peach, cotton |
-| Kawaii friends | `marsh` is a marshmallow kitten with a pink bow · `bun` is a chibi bunny with a heart-shaped tail     | vanilla, sakura, matcha                           |
+| Pet    | Variants                                              | Colours                                           |
+| ------ | ----------------------------------------------------- | ------------------------------------------------- |
+| Pony   | `trotter`, `winged` (flies), `horned` (sparkles)      | strawberry, mint, lemon, blueberry, peach, cotton |
+| Kawaii | `marsh` (a marshmallow kitten), `bun` (a chibi bunny) | vanilla, sakura, matcha                           |
 
-**Accessories** (_Dress Up_): pink bow, pearls, heart glasses, tiara, and a little cape for ponies.
+Accessories for _Dress Up_: a bow, pearls, heart glasses, a tiara, and a cape for ponies.
+
+There are four worlds: `sugar-castle`, `strawberry-meadow`, `cotton-candy-sky` and `starlight-dream`. Each has a day and a night version, which follow your colour theme.
 
 ## Settings
 
-| Setting                                 | Values                                                                             | Default                    |
-| --------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------- |
-| `marshmeadow.environment`               | `auto`, `sugar-castle`, `strawberry-meadow`, `cotton-candy-sky`, `starlight-dream` | `auto` (follows the theme) |
-| `marshmeadow.petSize`                   | `auto` (fits the scene like the GIF), `small`, `medium`, `large`                   | `auto`                     |
-| `marshmeadow.position`                  | `explorer`, `panel`                                                                | `explorer`                 |
-| `marshmeadow.particles`                 | `full`, `reduced`, `off`                                                           | `full`                     |
-| `marshmeadow.maxPets`                   | 1–30                                                                               | 10                         |
-| `marshmeadow.reactions.onSave`          | a pet dances when you save                                                         | `true`                     |
-| `marshmeadow.reactions.onErrorsCleared` | a rainbow when errors drop to zero                                                 | `true`                     |
-| `marshmeadow.breakReminderMinutes`      | a gentle stretch reminder; 0 = off                                                 | `0`                        |
+| Setting                                 | Values                                                    | Default                    |
+| --------------------------------------- | --------------------------------------------------------- | -------------------------- |
+| `marshmeadow.environment`               | `auto`, or one of the four worlds                         | `auto` (follows the theme) |
+| `marshmeadow.petSize`                   | `auto` (fits the whole scene), `small`, `medium`, `large` | `auto`                     |
+| `marshmeadow.position`                  | `explorer`, `panel`                                       | `explorer`                 |
+| `marshmeadow.particles`                 | `full`, `reduced`, `off`                                  | `full`                     |
+| `marshmeadow.maxPets`                   | 1–30                                                      | 10                         |
+| `marshmeadow.reactions.onSave`          | a pet dances when you save                                | `true`                     |
+| `marshmeadow.reactions.onErrorsCleared` | a rainbow when errors reach zero                          | `true`                     |
+| `marshmeadow.breakReminderMinutes`      | a gentle stretch reminder, 0 is off                       | `0`                        |
 
-## Why it's different
+## How it is made
 
-- **Sprites as code.** Every pet is one TypeScript file. Its frames are grids of palette slots, and colour variants are palette swaps, so the repository contains no binary art.
-- **Colour science.** Palettes are defined in OKLCH. Shadows and highlights are hue-shifted, colours are gamut-mapped into sRGB, and every world has a day and a night version that follows your theme. Text contrast meets WCAG 4.5:1.
-- **A behaviour you can read.** Each pet's mood is a semi-Markov chain. `npm run behavior-report` proves it irreducible and aperiodic and checks the time spent in each state against a seeded Monte Carlo run.
-- **Real physics.** The animation runs on a fixed timestep with interpolation. Stars bounce with a coefficient of restitution and never gain energy. Winged ponies use steering to intercept the star in flight.
-- **Light and kind.**
-  - The animation pauses when the view is hidden and is capped at 30 FPS.
-  - It honours reduced motion, and high-contrast themes get flat backgrounds and dark outlines.
-  - No network, no telemetry, and it never reads your files.
-  - No guilt mechanics: pets never get sick or sad.
+- **Sprites.** Each pet is a single TypeScript file. Its sprites are grids of characters, one per palette slot, so a new colourway is a palette swap.
+- **Colour.** Palettes are defined in OKLCH, with hue-shifted shading and a night version of every colour.
+- **Behaviour.** A small semi-Markov chain drives each pet. The animation runs on a fixed timestep, and thrown stars bounce with a coefficient of restitution.
+- **Maths.** The details, with sources, are in [docs/math.md](docs/math.md).
 
-The maths is explained, with sources, in [docs/math.md](docs/math.md).
+## Privacy and comfort
 
-## Add your own pet in 10 minutes
+- **No data leaves your machine.** No network requests and no telemetry.
+- **Your files stay unread.** Work reactions only count events, such as a save or the number of errors.
+- **Gentle on motion.** The view pauses when hidden, is capped at 30 frames per second, and follows reduced-motion settings. High-contrast themes get flat backgrounds.
+- **No guilt.** Pets never get sick, sad or lost.
 
-Copy `src/engine/pets/kawaii.ts`, draw your pet's parts as character grids, set its author and license, register it in `registry.ts`, and run `npm run sprites:preview`. The step-by-step guide is in [CONTRIBUTING.md](CONTRIBUTING.md).
+## Contributing
 
-## Privacy
-
-Marshmeadow makes no network requests, collects no telemetry and never reads your files. Work reactions only use events and counts: "a file was saved", "the number of errors is now 0". The only file it ever opens is a pets file you choose in _Import Pets_.
-
-<p align="center"><sub>Made with pastel pixels and a lot of care. Lettering in the images: Dancing Script and Quicksand (SIL Open Font License).</sub></p>
+New pets are welcome. The guide in [CONTRIBUTING.md](CONTRIBUTING.md) shows how to add one in a single file.
 
 ## License
 
-[MIT](LICENSE). Contributions follow the [code of conduct](CODE_OF_CONDUCT.md).
+[MIT](LICENSE). The labels in the README images are set in Jost (SIL Open Font License).
