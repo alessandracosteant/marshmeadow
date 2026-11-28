@@ -2,7 +2,7 @@
   "name": "marshmeadow",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "publisher": "alessandracosteant",
   "license": "MIT",
@@ -195,12 +195,19 @@
         "marshmeadow.petSize": {
           "type": "string",
           "enum": [
+            "auto",
             "small",
             "medium",
             "large"
           ],
-          "default": "medium",
-          "description": "%config.petSize%"
+          "default": "auto",
+          "description": "%config.petSize%",
+          "enumDescriptions": [
+            "%config.petSize.0%",
+            "%config.petSize.1%",
+            "%config.petSize.2%",
+            "%config.petSize.3%"
+          ]
         },
         "marshmeadow.position": {
           "type": "string",

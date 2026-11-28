@@ -6,7 +6,7 @@
 import { renderEnvironment, resolveEnvironment } from "../engine/env/index.ts";
 import { parallaxItems } from "../engine/env/parallax.ts";
 import { FixedTimestep } from "../engine/physics/timestep.ts";
-import { type DrawItem, type ThemeKind, buildScene, deviceScale, hitTest } from "../engine/scene.ts";
+import { type DrawItem, type ThemeKind, buildScene, deviceScale, fitScale, hitTest } from "../engine/scene.ts";
 import { rasterize } from "../engine/sprite/raster.ts";
 import { SPRITE, World } from "../engine/world.ts";
 import { BrushMeter } from "../engine/pamper.ts";
@@ -101,11 +101,11 @@ motionQuery.addEventListener("change", applyEnvironment);
 
 function layout(): void {
   dpr = window.devicePixelRatio || 1;
-  const nextK = deviceScale(PET_SIZES[settings.petSize], dpr);
-  if (nextK !== k) sprites.clear();
-  k = nextK;
   const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
   const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
+  const nextK = settings.petSize === "auto" ? fitScale(w, h) : deviceScale(PET_SIZES[settings.petSize], dpr);
+  if (nextK !== k) sprites.clear();
+  k = nextK;
   if (canvas.width !== w) canvas.width = w;
   if (canvas.height !== h) canvas.height = h;
   world.resize(Math.ceil(w / k), Math.ceil(h / k));

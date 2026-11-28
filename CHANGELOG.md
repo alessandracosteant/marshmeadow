@@ -6,6 +6,12 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-11-28
+
+### Added
+
+- A new `auto` pet size, now the default. It fits the whole scene in the view, like the preview GIF: at least 160 × 56 art pixels, always in whole device pixels. Narrow sidebars zoom out and wide panels zoom in. `small`, `medium` and `large` stay available as fixed sizes.
+
 ## [0.1.1] - 2026-11-28
 
 ### Changed

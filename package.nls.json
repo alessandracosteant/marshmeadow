@@ -21,11 +21,15 @@
   "config.environment.2": "A strawberry meadow with mint hills",
   "config.environment.3": "A fluffy cloud floor among pastel cloud banks",
   "config.environment.4": "A lavender dreamscape with a crescent moon and glowing mushrooms",
-  "config.petSize": "How big the pets are drawn: small (24 px), medium (48 px) or large (72 px) at 100% zoom.",
+  "config.petSize": "How big the pets are drawn. \"auto\" fits the whole scene in the view, like the preview GIF.",
   "config.position": "Show the pets in the Explorer or in the Panel.",
   "config.particles": "Hearts, sparkles and trails. Reduced motion settings also reduce them.",
   "config.maxPets": "The most pets you can have at once.",
   "config.reactions.onSave": "A pet does a happy little dance when you save a file.",
   "config.reactions.onErrorsCleared": "A rainbow appears when the number of errors goes back to zero.",
-  "config.breakReminderMinutes": "Every this many minutes a pet gently suggests a stretch. 0 turns it off."
+  "config.breakReminderMinutes": "Every this many minutes a pet gently suggests a stretch. 0 turns it off.",
+  "config.petSize.0": "Fit the whole scene in the view (at least 160 × 56 art pixels)",
+  "config.petSize.1": "24 px tall at 100% zoom",
+  "config.petSize.2": "48 px tall at 100% zoom",
+  "config.petSize.3": "72 px tall at 100% zoom"
 }

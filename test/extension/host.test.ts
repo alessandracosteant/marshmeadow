@@ -72,7 +72,7 @@ describe("webview", () => {
       {
         type: "init",
         pets: [expect.objectContaining({ species: "pony" })],
-        settings: { environment: "auto", petSize: "medium", particles: "full" },
+        settings: { environment: "auto", petSize: "auto", particles: "full" },
         strings: expect.objectContaining({ here: "Here: {0}." }),
       },
       { type: "throwStar" },

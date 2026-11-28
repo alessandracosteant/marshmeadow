@@ -21,11 +21,15 @@
   "config.environment.2": "Un prato di fragole con colline color menta",
   "config.environment.3": "Un pavimento di nuvole soffici tra banchi di nuvole pastello",
   "config.environment.4": "Un paesaggio da sogno lilla con una falce di luna e funghetti luminosi",
-  "config.petSize": "Quanto sono grandi i pet: small (24 px), medium (48 px) o large (72 px) con zoom al 100%.",
+  "config.petSize": "Quanto sono grandi i pet. \"auto\" fa entrare tutta la scena nella vista, come nella GIF di anteprima.",
   "config.position": "Mostra i pet nell'Explorer o nel Pannello.",
   "config.particles": "Cuori, scintille e scie. Anche le impostazioni di movimento ridotto le diminuiscono.",
   "config.maxPets": "Il numero massimo di pet allo stesso tempo.",
   "config.reactions.onSave": "Un pet fa un balletto felice quando salvi un file.",
   "config.reactions.onErrorsCleared": "Appare un arcobaleno quando il numero di errori torna a zero.",
-  "config.breakReminderMinutes": "Ogni tanti minuti un pet suggerisce con gentilezza di sgranchirsi. 0 lo disattiva."
+  "config.breakReminderMinutes": "Ogni tanti minuti un pet suggerisce con gentilezza di sgranchirsi. 0 lo disattiva.",
+  "config.petSize.0": "Fa entrare tutta la scena nella vista (almeno 160 × 56 pixel d'arte)",
+  "config.petSize.1": "24 px di altezza con zoom al 100%",
+  "config.petSize.2": "48 px di altezza con zoom al 100%",
+  "config.petSize.3": "72 px di altezza con zoom al 100%"
 }

@@ -46,7 +46,7 @@ It also runs on the web, for example on vscode.dev.
 | Setting                                 | Values                                                                             | Default                    |
 | --------------------------------------- | ---------------------------------------------------------------------------------- | -------------------------- |
 | `marshmeadow.environment`               | `auto`, `sugar-castle`, `strawberry-meadow`, `cotton-candy-sky`, `starlight-dream` | `auto` (follows the theme) |
-| `marshmeadow.petSize`                   | `small`, `medium`, `large`                                                         | `medium`                   |
+| `marshmeadow.petSize`                   | `auto` (fits the scene like the GIF), `small`, `medium`, `large`                   | `auto`                     |
 | `marshmeadow.position`                  | `explorer`, `panel`                                                                | `explorer`                 |
 | `marshmeadow.particles`                 | `full`, `reduced`, `off`                                                           | `full`                     |
 | `marshmeadow.maxPets`                   | 1–30                                                                               | 10                         |

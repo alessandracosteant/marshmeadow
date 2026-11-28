@@ -39,6 +39,19 @@ export function deviceScale(s: number, dpr: number): number {
   return Math.max(1, Math.round(s * dpr));
 }
 
+/** The framing of the demo GIF: at least this many art pixels across and down. */
+export const FIT_WIDTH = 160;
+export const FIT_HEIGHT = 56;
+
+/**
+ * Device pixels per art pixel that fit the whole scene in the view, like
+ * the demo GIF: the largest whole k that still shows FIT_WIDTH × FIT_HEIGHT
+ * art pixels (at least 1). Narrow sidebars zoom out, wide panels zoom in.
+ */
+export function fitScale(widthDevicePx: number, heightDevicePx: number): number {
+  return Math.max(1, Math.min(Math.floor(widthDevicePx / FIT_WIDTH), Math.floor(heightDevicePx / FIT_HEIGHT)));
+}
+
 export function outlineStyle(theme: ThemeKind): OutlineStyle {
   return theme === "hc-dark" || theme === "hc-light" ? "ink" : "soft";
 }

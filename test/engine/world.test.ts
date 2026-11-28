@@ -5,7 +5,7 @@ import { renderMeadow } from "../../src/engine/env/meadow.ts";
 import { BrushMeter } from "../../src/engine/pamper.ts";
 import { rainbowAlpha, rainbowOverlay } from "../../src/engine/rainbow-overlay.ts";
 import { renderSoftware } from "../../src/engine/render/soft.ts";
-import { buildScene, deviceScale, frameIndex, hitTest } from "../../src/engine/scene.ts";
+import { FIT_HEIGHT, FIT_WIDTH, buildScene, deviceScale, fitScale, frameIndex, hitTest } from "../../src/engine/scene.ts";
 import { type PetSpec, SPRITE, World } from "../../src/engine/world.ts";
 
 const specs: PetSpec[] = [
@@ -79,6 +79,26 @@ describe("world", () => {
 });
 
 describe("scene", () => {
+  it("auto size frames at least 160 × 56 art pixels, like the demo GIF", () => {
+    // A 300-px sidebar at 100%: k = 1, 300 art px across (pets 24 px tall).
+    expect(fitScale(300, 600)).toBe(1);
+    // The same sidebar on a 2× display: 600 device px -> k = 3, 200 art px across.
+    expect(fitScale(600, 1200)).toBe(3);
+    // A wide, short panel: the height limits it (250 / 56 -> 4).
+    expect(fitScale(1600, 250)).toBe(4);
+    for (const [w, h] of [
+      [300, 600],
+      [600, 1200],
+      [1600, 250],
+      [980, 260],
+      [100, 40],
+    ] as const) {
+      const k = fitScale(w, h);
+      expect(Number.isInteger(k)).toBe(true);
+      if (k > 1) expect(Math.floor(w / k) >= FIT_WIDTH && Math.floor(h / k) >= FIT_HEIGHT).toBe(true);
+    }
+  });
+
   it("rounds the device scale so art pixels are whole device pixels", () => {
     // medium (s = 3) at 125 %: 3.75 -> 4 device px = 3.2 CSS px per art pixel
     expect(deviceScale(3, 1.25)).toBe(4);

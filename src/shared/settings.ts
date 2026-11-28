@@ -3,7 +3,9 @@ export const ENVIRONMENTS = ["auto", "sugar-castle", "strawberry-meadow", "cotto
 export type Environment = (typeof ENVIRONMENTS)[number];
 /** CSS pixels per art pixel: a 24-px sprite is 24, 48 or 72 px tall at 100% zoom. */
 export const PET_SIZES = { small: 1, medium: 2, large: 3 } as const;
-export type PetSize = keyof typeof PET_SIZES;
+/** `auto` frames the scene like the demo GIF (see fitScale); the others are fixed sizes. */
+export type PetSize = "auto" | keyof typeof PET_SIZES;
+export const PET_SIZE_NAMES: readonly PetSize[] = ["auto", "small", "medium", "large"];
 export const PARTICLE_MODES = ["full", "reduced", "off"] as const;
 export type ParticleMode = (typeof PARTICLE_MODES)[number];
 export const POSITIONS = ["explorer", "panel"] as const;
@@ -14,7 +16,7 @@ export interface ViewSettings {
   particles: ParticleMode;
 }
 
-export const DEFAULT_SETTINGS: ViewSettings = { environment: "auto", petSize: "medium", particles: "full" };
+export const DEFAULT_SETTINGS: ViewSettings = { environment: "auto", petSize: "auto", particles: "full" };
 export const DEFAULT_MAX_PETS = 10;
 export const MAX_PETS_LIMIT = 30;
 
@@ -25,7 +27,7 @@ export function parseSettings(x: unknown): ViewSettings {
   const o = typeof x === "object" && x !== null ? (x as Record<string, unknown>) : {};
   return {
     environment: oneOf(ENVIRONMENTS, o["environment"], DEFAULT_SETTINGS.environment),
-    petSize: oneOf(Object.keys(PET_SIZES) as PetSize[], o["petSize"], DEFAULT_SETTINGS.petSize),
+    petSize: oneOf(PET_SIZE_NAMES, o["petSize"], DEFAULT_SETTINGS.petSize),
     particles: oneOf(PARTICLE_MODES, o["particles"], DEFAULT_SETTINGS.particles),
   };
 }

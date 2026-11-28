@@ -122,6 +122,6 @@ describe("messages", () => {
 describe("pet sizes", () => {
   it("draws a 24-px sprite 24, 48 or 72 CSS px tall at 100% zoom", () => {
     expect(Object.values(PET_SIZES).map((s) => s * 24)).toEqual([24, 48, 72]);
-    expect(DEFAULT_SETTINGS.petSize).toBe("medium");
+    expect(DEFAULT_SETTINGS.petSize).toBe("auto");
   });
 });
