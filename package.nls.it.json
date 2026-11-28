@@ -21,7 +21,7 @@
   "config.environment.2": "Un prato di fragole con colline color menta",
   "config.environment.3": "Un pavimento di nuvole soffici tra banchi di nuvole pastello",
   "config.environment.4": "Un paesaggio da sogno lilla con una falce di luna e funghetti luminosi",
-  "config.petSize": "Quanto sono grandi i pet.",
+  "config.petSize": "Quanto sono grandi i pet: small (24 px), medium (48 px) o large (72 px) con zoom al 100%.",
   "config.position": "Mostra i pet nell'Explorer o nel Pannello.",
   "config.particles": "Cuori, scintille e scie. Anche le impostazioni di movimento ridotto le diminuiscono.",
   "config.maxPets": "Il numero massimo di pet allo stesso tempo.",

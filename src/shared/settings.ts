@@ -1,7 +1,8 @@
 /** `marshmeadow.*` settings as the webview sees them. */
 export const ENVIRONMENTS = ["auto", "sugar-castle", "strawberry-meadow", "cotton-candy-sky", "starlight-dream"] as const;
 export type Environment = (typeof ENVIRONMENTS)[number];
-export const PET_SIZES = { small: 2, medium: 3, large: 4 } as const;
+/** CSS pixels per art pixel: a 24-px sprite is 24, 48 or 72 px tall at 100% zoom. */
+export const PET_SIZES = { small: 1, medium: 2, large: 3 } as const;
 export type PetSize = keyof typeof PET_SIZES;
 export const PARTICLE_MODES = ["full", "reduced", "off"] as const;
 export type ParticleMode = (typeof PARTICLE_MODES)[number];

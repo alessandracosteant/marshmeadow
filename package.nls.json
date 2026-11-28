@@ -21,7 +21,7 @@
   "config.environment.2": "A strawberry meadow with mint hills",
   "config.environment.3": "A fluffy cloud floor among pastel cloud banks",
   "config.environment.4": "A lavender dreamscape with a crescent moon and glowing mushrooms",
-  "config.petSize": "How big the pets are drawn.",
+  "config.petSize": "How big the pets are drawn: small (24 px), medium (48 px) or large (72 px) at 100% zoom.",
   "config.position": "Show the pets in the Explorer or in the Panel.",
   "config.particles": "Hearts, sparkles and trails. Reduced motion settings also reduce them.",
   "config.maxPets": "The most pets you can have at once.",

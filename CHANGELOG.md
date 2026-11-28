@@ -19,6 +19,7 @@ The first preview.
 - **Pamper mode:** brushing, treats and bubble baths.
 - **Work reactions**, each with its own switch. A pet dances when you save, a rainbow appears when errors drop to zero, and an optional break reminder is off by default.
 - **Accessibility.** Follows `prefers-reduced-motion` and VS Code's reduced-motion setting. High-contrast themes get flat backgrounds and ink outlines. Names are announced to screen readers.
+- **Sizes:** small, medium (default) and large pets: 24, 48 and 72 px tall at 100% zoom.
 - **Export and import** of pets as versioned JSON.
 - **Languages:** English and Italian.
 - **Platforms:** works in VS Code, VSCodium and on the web.

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createRng } from "../../src/engine/rng.ts";
 import { DEFAULT_STRINGS, type HostMessage, parseHostMessage, parseWebviewMessage } from "../../src/shared/messages.ts";
 import { type PetRecord, makePet, mergePets, parsePet, parsePetExport, randomName, serializePets } from "../../src/shared/pets.ts";
-import { DEFAULT_SETTINGS, clampMaxPets, parseSettings } from "../../src/shared/settings.ts";
+import { DEFAULT_SETTINGS, PET_SIZES, clampMaxPets, parseSettings } from "../../src/shared/settings.ts";
 
 const rng = () => createRng(42);
 const pet = (over: Partial<PetRecord> = {}): PetRecord => ({
@@ -116,5 +116,12 @@ describe("messages", () => {
     expect(clampMaxPets(500)).toBe(30);
     expect(clampMaxPets(0)).toBe(1);
     expect(clampMaxPets("x")).toBe(10);
+  });
+});
+
+describe("pet sizes", () => {
+  it("draws a 24-px sprite 24, 48 or 72 CSS px tall at 100% zoom", () => {
+    expect(Object.values(PET_SIZES).map((s) => s * 24)).toEqual([24, 48, 72]);
+    expect(DEFAULT_SETTINGS.petSize).toBe("medium");
   });
 });
