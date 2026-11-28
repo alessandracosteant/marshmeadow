@@ -9,6 +9,7 @@ uses [Semantic Versioning](https://semver.org/).
 ## [0.1.1] - 2026-11-28
 
 ### Changed
+
 - Pets are smaller. At 100% zoom a pet is now 24 px tall when small, 48 px when medium (the default) and 72 px when large. Medium used to be 72 px.
 
 ## [0.1.0] - 2026-11-28
