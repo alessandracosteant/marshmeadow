@@ -10,7 +10,7 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- **Gingerbread village.** A new snowy Christmas world: a rose-red sky, gingerbread houses with red scalloped roofs under thick snow, smoking chimneys, wreaths and string lights, decorated trees with a gold garland, baubles, a star and presents, a snowman and candy canes. Snow falls in three layers. At night the windows, lights and stars glow.
+- **Gingerbread village.** A new snowy Christmas world: a rose-red sky, gingerbread houses with red scalloped roofs under thick snow, smoking chimneys, wreaths and string lights, full decorated trees with snow on the branch tips, gold tinsel, baubles, tiny hanging candy canes, a glowing star, a red tree skirt and presents, a snowman, big striped candy canes, swirl lollipops, a candy-cane fence, and peppermints and wrapped sweets in the snow. Snow falls in three layers. At night the windows, lights and stars glow.
 - **Day or night.** A new setting, `marshmeadow.timeOfDay`, and a _Day or Night_ command. It defaults to `day`. The worlds no longer turn dark just because the colour theme is dark; choose `auto` to bring that back. High-contrast themes keep their flat, accessible backgrounds.
 
 ## [0.1.3] - 2026-11-28

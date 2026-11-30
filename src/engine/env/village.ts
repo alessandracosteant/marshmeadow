@@ -171,6 +171,17 @@ export function renderGingerbreadVillage(width: number, height: number, groundY:
     if (i % 2 === 0) roofline.push(house(cx, groundY - 1, rng));
     else tree(cx, groundY - 1, rng.int(30, 36), rng);
   }
+  // Between the houses and trees: giant canes, lollipops and a candy-cane fence.
+  for (let i = 0; i + 1 < slots; i++) {
+    const mid = Math.floor(((i + 1) * width) / slots);
+    if (i % 3 === 0) {
+      // Two canes with their hooks turned outwards.
+      candyCane(mid - 3, groundY - 1, 14, true);
+      candyCane(mid + 2, groundY - 1, 12);
+    } else if (i % 3 === 1) lollipop(mid, groundY - 1, rng.pick(["red", "pink", "green"] as const));
+    else caneFence(mid - 5, mid + 5, groundY - 1);
+  }
+
   // String lights between neighbouring houses: a sagging wire with bulbs.
   for (let i = 0; i + 1 < roofline.length; i++) {
     const [ax, ay] = roofline[i]!;
@@ -196,7 +207,13 @@ export function renderGingerbreadVillage(width: number, height: number, groundY:
     }
     if (rng.next() < 0.05) dot(x, groundY + rng.int(0, Math.max(0, height - groundY - 1)), night ? "gold" : "snowDeep");
   }
-  for (let i = 0; i < Math.floor(width / 26); i++) candyCane(rng.int(3, width - 4), groundY - 1);
+  // Sweets in the snow: peppermints and wrapped candies.
+  for (let i = 0; i < Math.floor(width / 14); i++) {
+    const x = rng.int(2, width - 3);
+    const y = groundY + rng.int(0, Math.max(0, Math.min(3, height - groundY - 2)));
+    if (rng.next() < 0.55) peppermint(x, y, 1);
+    else wrappedCandy(x, y, rng.pick(["red", "green", "gold", "pink"] as const));
+  }
   return p.done();
 
   /** Draws a house centred on cx, standing on `base`. Returns the eave point for the string lights. */
@@ -238,20 +255,17 @@ export function renderGingerbreadVillage(width: number, height: number, groundY:
         if (!arch) dot(x, y, x === dx0 || x === dx1 || y === base - 8 ? "icing" : x === cx ? "redDark" : "red");
       }
     dot(dx1 - 1, base - 4, "gold");
-    for (const [wx, wy] of [
-      [0, -2],
-      [1, -2],
-      [-1, -1],
-      [2, -1],
-      [-1, 0],
-      [2, 0],
-      [0, 1],
-      [1, 1],
-    ] as const)
-      dot(cx - 1 + wx, base - 12 + wy, "green");
-    dot(cx - 1, base - 12, "red");
-    dot(cx, base - 12, "red");
-    dot(cx - 1, base - 10, "red");
+    // Candy canes flanking the door and a green garland with red beads above it.
+    candyCane(dx0 - 3, base, 9);
+    candyCane(dx1 + 3, base, 9, true);
+    for (let x = dx0 - 2; x <= dx1 + 2; x++) {
+      const y = base - 9 - Math.round(1.2 * Math.sin((Math.PI * (x - dx0 + 2)) / (dx1 - dx0 + 4)));
+      dot(x, y, "green");
+      if ((x - dx0) % 2 === 0) dot(x, y + 1, "red");
+    }
+    // Peppermints on the walls.
+    peppermint(x0 + 4, base - 3, 2);
+    peppermint(x1 - 4, base - 3, 2);
     // Two lit windows with icing mullions, red shutters and a snowy sill.
     for (const wx of [x0 + 5, x1 - 9]) {
       const wy = top + 4;
@@ -313,92 +327,150 @@ export function renderGingerbreadVillage(width: number, height: number, groundY:
   }
 
   function tree(cx: number, base: number, h: number, r: Rng): void {
-    // Presents under the tree.
-    const gifts: [number, number, Key, Key][] = [
-      [-8, 5, "red", "gold"],
-      [-3, 4, "icing", "red"],
-      [3, 5, "green", "red"],
-      [8, 4, "gold", "redDark"],
-    ];
-    for (const [gx, gw, box, ribbon] of gifts) {
-      const gh = gw - 1;
-      rect(cx + gx - Math.floor(gw / 2), base - gh, cx + gx + Math.ceil(gw / 2) - 1, base, box);
-      rect(cx + gx, base - gh, cx + gx, base, ribbon);
-      rect(cx + gx - Math.floor(gw / 2), base - Math.floor(gh / 2), cx + gx + Math.ceil(gw / 2) - 1, base - Math.floor(gh / 2), ribbon);
-      dot(cx + gx - 1, base - gh - 1, ribbon);
-      dot(cx + gx + 1, base - gh - 1, ribbon);
+    // A red tree skirt with a white trim.
+    for (let x = -12; x <= 12; x++) {
+      const y = base - Math.round(1.5 * Math.cos((x / 12) * (Math.PI / 2)));
+      for (let yy = y; yy <= base; yy++) dot(cx + x, yy, yy === y ? "icing" : "red");
     }
-    rect(cx - 1, base - 4, cx + 1, base - 2, "trunk");
-    // Four jagged tiers, wider at the bottom, overlapping.
-    const tiers = 4;
-    const tierH = Math.floor((h - 6) / tiers) + 3;
-    const maxW = Math.round(h * 0.5);
-    const halfAt: number[] = [];
+    rect(cx - 1, base - 6, cx + 1, base - 2, "trunk");
+
+    // Tiers, drawn into a mask first so the whole tree gets one clean outline.
+    const tiers = 5;
+    const tierH = Math.round((h - 8) / tiers) + 4;
+    const maxHalf = Math.round(h * 0.5);
+    const tierOf = new Map<string, number>();
+    const at = (x: number, y: number): number | undefined => tierOf.get(`${x},${y}`);
+    let top = base;
+    const tierBottoms: number[] = [];
     for (let t = 0; t < tiers; t++) {
-      const bottom = base - 4 - t * (tierH - 3);
-      const tierHalf = Math.round(maxW * (1 - t * 0.22));
-      for (let y = 0; y < tierH; y++) {
-        const yy = bottom - tierH + 1 + y;
-        // Each tier starts at 40% of its width (except the top one), so the tree is full, with jagged branch tips.
-        const start = t === tiers - 1 ? 0.1 : 0.4;
-        const f = start + (1 - start) * ((y + 1) / tierH);
-        const half = Math.max(1, Math.round(f * tierHalf) - ((y + t) % 2 === 0 && y > 1 ? 1 : 0));
-        halfAt[yy] = half;
+      const bottom = base - 6 - t * (tierH - 4);
+      tierBottoms.push(bottom);
+      const halfW = maxHalf * (1 - t * 0.19);
+      const apex = bottom - tierH;
+      top = Math.min(top, apex);
+      for (let y = apex; y <= bottom; y++) {
+        const half = Math.round(halfW * Math.pow((y - apex) / tierH, 0.85));
         for (let x = -half; x <= half; x++) {
-          const edge = Math.abs(x) === half;
-          const k: Key = edge ? "greenDark" : x < -half / 3 ? "greenLight" : x > half / 3 ? "greenDark" : "green";
-          dot(cx + x, yy, k);
+          // The bottom edge curls up at the tips, with a small droop every few pixels.
+          const u = half ? Math.abs(x) / half : 0;
+          const edge = bottom - Math.round(u * u * 2) + (Math.abs(x) % 4 === 1 ? 1 : 0);
+          if (y > edge) continue;
+          tierOf.set(`${x},${y}`, t);
         }
       }
-      // Snow resting on the branch tips of this tier.
-      const lowest = bottom;
-      for (let x = -tierHalf; x <= tierHalf; x++) if ((x + t) % 3 !== 0) dot(cx + x, lowest - (Math.abs(x) > tierHalf - 2 ? 0 : 1), "snow");
-      dot(cx - tierHalf, lowest + 1, "snowShade");
-      dot(cx + tierHalf, lowest + 1, "snowShade");
     }
-    const top = base - 4 - (tiers - 1) * (tierH - 3) - tierH + 1;
-    // A gold garland spiralling down.
-    for (let yy = top + 3; yy < base - 5; yy++) {
-      const half = halfAt[yy] ?? 0;
-      if (half < 2) continue;
-      const u = Math.sin((yy - top) / 2.6);
-      dot(cx + Math.round(u * (half - 1)), yy, (yy & 1) === 0 ? "gold" : "goldDark");
+    for (const [key, t] of tierOf) {
+      const [x, y] = key.split(",").map(Number) as [number, number];
+      const outline = at(x - 1, y) === undefined || at(x + 1, y) === undefined || at(x, y - 1) === undefined;
+      const underBranch = at(x, y + 1) !== t || at(x, y + 2) !== t; // last rows of a tier: shadow
+      let k: Key = "green";
+      if (outline) k = "greenDark";
+      else if (underBranch && at(x, y + 1) !== undefined) k = "greenDark";
+      else if (x < -1) k = (x + y) % 5 === 0 ? "green" : "greenLight";
+      else if (x > 2) k = (x + y) % 4 === 0 ? "green" : "greenDark";
+      dot(cx + x, y, k);
     }
-    // Baubles with a highlight, and small lights.
-    for (let i = 0; i < Math.round(h * 0.7); i++) {
-      const yy = r.int(top + 4, base - 6);
-      const half = halfAt[yy] ?? 0;
-      if (half < 2) continue;
-      const x = cx + r.int(-half + 1, half - 1);
-      const k = r.pick(["red", "red", "gold", "icing", "pink"] as const);
-      if (r.next() < 0.35) {
-        dot(x, yy, k);
-        dot(x + 1, yy, k);
-        dot(x, yy + 1, k);
-        dot(x + 1, yy + 1, k);
-        dot(x, yy, "icing");
-      } else dot(x, yy, r.pick(["gold", "red", "icing", "pink"] as const));
-    }
-    // The star: five points with a bright centre.
+    // Snow on the branch tips and along the lit side.
+    tierBottoms.forEach((bottom, t) => {
+      const halfW = Math.round(maxHalf * (1 - t * 0.19));
+      for (const sgn of [-1, 1]) {
+        for (let i = 0; i < 4; i++) {
+          const x = sgn * (halfW - i);
+          const y = bottom - 2 - Math.round((1 - i / 4) * 0) - (i > 1 ? 1 : 0);
+          if (at(x, y) !== undefined) dot(cx + x, y - 1, i === 0 ? "snowShade" : "snow");
+        }
+      }
+      for (let y = bottom - tierH + 3; y < bottom - 1; y += 2) {
+        let edge = 0;
+        while (at(-(edge + 1), y) !== undefined) edge++;
+        if (edge > 1) dot(cx - edge, y, "snow");
+      }
+      // A gold tinsel diagonal across the tier.
+      for (let i = 0; i <= halfW * 1.6; i++) {
+        const x = Math.round(-halfW * 0.8 + i);
+        const y = bottom - Math.round(tierH * 0.65) + Math.round(i * 0.45);
+        if (at(x, y) !== undefined && at(x, y + 1) !== undefined) dot(cx + x, y, (i & 1) === 0 ? "gold" : "goldDark");
+      }
+    });
+    // Ornaments on a jittered grid, never touching the outline.
+    for (let y = top + 5; y < base - 8; y += 4)
+      for (let x = -maxHalf; x <= maxHalf; x += 4) {
+        const ox = x + ((y >> 2) % 2) * 2 + r.int(-1, 1);
+        const inside = [0, 1].every((dy) => [-1, 0, 1, 2].every((dx) => at(ox + dx, y + dy) !== undefined));
+        if (!inside) continue;
+        const kind = r.next();
+        if (kind < 0.55) {
+          const [c, d] = r.pick([
+            ["red", "redDark"],
+            ["gold", "goldDark"],
+            ["red", "redDark"],
+            ["icing", "snowShade"],
+          ] as const);
+          dot(cx + ox, y, c);
+          dot(cx + ox + 1, y, c);
+          dot(cx + ox, y + 1, c);
+          dot(cx + ox + 1, y + 1, d);
+          dot(cx + ox, y, "icing");
+        } else if (kind < 0.7) {
+          // A tiny hanging candy cane.
+          dot(cx + ox, y, "icing");
+          dot(cx + ox + 1, y - 1, "red");
+          dot(cx + ox + 2, y, "icing");
+          dot(cx + ox, y + 1, "red");
+          dot(cx + ox, y + 2, "icing");
+        } else dot(cx + ox, y, r.pick(["gold", "red", "pink", "icing"] as const));
+      }
+
+    // The star: outlined, five points, a bright centre and a halo at night.
     const sy = top - 2;
-    for (const [dx, dy] of [
-      [0, -2],
-      [0, -1],
-      [-2, 0],
-      [-1, 0],
-      [0, 0],
-      [1, 0],
-      [2, 0],
-      [-1, 1],
-      [1, 1],
-      [-2, 2],
-      [2, 2],
-      [0, 1],
-    ] as const)
-      dot(cx + dx, sy + dy, "gold");
-    dot(cx, sy, "star");
-    dot(cx - 1, sy - 1, "goldDark");
-    dot(cx + 1, sy - 1, "goldDark");
+    const star: [number, number, Key][] = [
+      [0, -3, "goldDark"],
+      [0, -2, "gold"],
+      [-1, -1, "gold"],
+      [0, -1, "star"],
+      [1, -1, "gold"],
+      [-3, 0, "goldDark"],
+      [-2, 0, "gold"],
+      [-1, 0, "gold"],
+      [0, 0, "star"],
+      [1, 0, "gold"],
+      [2, 0, "gold"],
+      [3, 0, "goldDark"],
+      [-1, 1, "gold"],
+      [0, 1, "gold"],
+      [1, 1, "gold"],
+      [-2, 2, "gold"],
+      [2, 2, "gold"],
+      [-2, 3, "goldDark"],
+      [2, 3, "goldDark"],
+    ];
+    if (night)
+      for (const [hx, hy] of [
+        [0, -5],
+        [-5, 0],
+        [5, 0],
+        [-4, -3],
+        [4, -3],
+        [-3, 4],
+        [3, 4],
+      ] as const)
+        dot(cx + hx, sy + hy, "goldDark");
+    for (const [dx, dy, k] of star) dot(cx + dx, sy + dy, k);
+
+    // Presents around the trunk, each with a ribbon and a bow.
+    const gifts: [number, number, number, Key, Key][] = [
+      [-9, 6, 5, "red", "gold"],
+      [-3, 5, 4, "icing", "red"],
+      [4, 6, 6, "green", "red"],
+      [10, 5, 4, "gold", "redDark"],
+    ];
+    for (const [gx, gw, gh, box, ribbon] of gifts) {
+      const x0 = cx + gx - Math.floor(gw / 2);
+      rect(x0, base - gh, x0 + gw - 1, base, box);
+      rect(cx + gx, base - gh, cx + gx, base, ribbon);
+      rect(x0, base - Math.floor(gh / 2), x0 + gw - 1, base - Math.floor(gh / 2), ribbon);
+      for (const bx of [-1, 0, 1]) dot(cx + gx + bx, base - gh - 1, ribbon);
+    }
   }
 
   function snowman(x: number, base: number): void {
@@ -426,12 +498,68 @@ export function renderGingerbreadVillage(width: number, height: number, groundY:
     dot(x, base - 16, "icing");
   }
 
-  function candyCane(x: number, base: number): void {
-    for (let y = base - 7; y <= base; y++) dot(x, y, (y + x) % 2 ? "red" : "icing");
-    dot(x + 1, base - 8, "red");
-    dot(x + 2, base - 8, "icing");
-    dot(x + 3, base - 7, "red");
-    dot(x + 3, base - 6, "icing");
-    dot(x, base - 8, "icing");
+  /** A big candy cane with a hook and diagonal red and white stripes. */
+  function candyCane(x: number, base: number, h = 11, flip = false): void {
+    const s = flip ? -1 : 1;
+    const stripe = (xx: number, yy: number): Key => (((xx * s + yy) & 3) < 2 ? "red" : "icing");
+    for (let y = base - h + 3; y <= base; y++) for (let dx = 0; dx < 2; dx++) dot(x + dx * s, y, stripe(x + dx * s, y));
+    // The hook: a half ring two pixels thick, ending in a short tail.
+    const hx = x + 2 * s;
+    const hy = base - h + 3;
+    for (let a = 0; a <= 14; a++) {
+      const t = Math.PI - (a / 14) * Math.PI;
+      for (const rr of [1.5, 2.5]) {
+        const px = Math.round(hx + s * (Math.cos(t) * rr) - 0.5 * s);
+        const py = Math.round(hy - Math.sin(t) * rr);
+        dot(px, py, stripe(px, py));
+      }
+    }
+    dot(x + 4 * s, hy + 1, "red");
+  }
+
+  /** A round peppermint: a red and white swirl with a thin rim. */
+  function peppermint(cx: number, cy: number, rad: number): void {
+    for (let y = -rad; y <= rad; y++)
+      for (let x = -rad; x <= rad; x++) {
+        const d = Math.hypot(x, y);
+        if (d > rad + 0.3) continue;
+        const swirl = Math.floor(((Math.atan2(y, x) + d * 0.7 + Math.PI) / (Math.PI / 3)) % 2);
+        dot(cx + x, cy + y, d > rad - 0.6 && rad > 1 ? "redDark" : swirl ? "red" : "icing");
+      }
+    dot(cx, cy, "icing");
+  }
+
+  /** A wrapped sweet with twisted ends. */
+  function wrappedCandy(cx: number, cy: number, k: Key): void {
+    rect(cx - 1, cy - 1, cx + 1, cy + 1, k);
+    dot(cx - 1, cy - 1, "icing");
+    for (const s of [-1, 1]) {
+      dot(cx + 2 * s, cy, k);
+      dot(cx + 3 * s, cy - 1, k);
+      dot(cx + 3 * s, cy + 1, k);
+    }
+  }
+
+  /** A giant swirl lollipop on a white stick. */
+  function lollipop(x: number, base: number, k: Key): void {
+    for (let y = base - 8; y <= base; y++) dot(x, y, "icing");
+    for (let y = -4; y <= 4; y++)
+      for (let dx = -4; dx <= 4; dx++) {
+        const d = Math.hypot(dx, y);
+        if (d > 4.3) continue;
+        const swirl = Math.floor((Math.atan2(y, dx) + d * 0.9 + 10) / 1.05) % 2;
+        dot(x + dx, base - 12 + y, d > 3.6 ? "redDark" : swirl ? k : "icing");
+      }
+    dot(x - 2, base - 14, "icing");
+  }
+
+  /** A short fence of candy canes tied with a red ribbon. */
+  function caneFence(x0: number, x1: number, base: number): void {
+    for (let x = x0; x <= x1; x += 3) {
+      for (let y = base - 5; y <= base; y++) dot(x, y, ((x + y) & 1) === 0 ? "red" : "icing");
+      dot(x + 1, base - 6, "red");
+      dot(x, base - 6, "icing");
+    }
+    for (let x = x0; x <= x1 + 1; x++) dot(x, base - 3, "red");
   }
 }
