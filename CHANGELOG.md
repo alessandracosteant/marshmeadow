@@ -6,6 +6,17 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-11-30
+
+### Changed
+
+- **Gingerbread village, redrawn.**
+  - Beige and white gingerbread houses with cookie roofs piped in icing.
+  - Soft sage trees, and a dusty-rose to cream sky.
+  - Snowy hills that rise with the height of the view, with small realistic firs (paler in the distance) and distant cottages.
+  - A pine garland with red bows and hanging ornaments across the top, a shining Christmas star, and northern lights at night.
+  - More sweets: big striped candy canes, lollipops, a candy-cane fence, peppermints and wrapped candies.
+
 ## [0.1.4] - 2026-11-30
 
 ### Added
