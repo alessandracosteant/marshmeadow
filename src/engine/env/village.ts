@@ -120,16 +120,38 @@ export function renderGingerbreadVillage(width: number, height: number, groundY:
   };
   const horizon = groundY - 9;
 
+  // How much the snowy land rises behind the village: more in tall views, so
+  // the sky never takes over.
+  const rise = Math.max(4, Math.round(groundY * 0.4));
+  const farLine = horizon - rise;
+  const garlandH = Math.min(14, Math.max(8, Math.round(groundY * 0.1)));
+
   // --- sky ----------------------------------------------------------------
-  p.bands(pal.sky, horizon + 4);
+  p.bands(pal.sky, farLine + 4);
   if (night) {
-    p.stars(rng, Math.floor((width * horizon) / 45), horizon - 12, pal.star);
-    p.moon(width - 18, 10, 6, true);
+    // Northern lights: soft green and pink ribbons, dithered into the sky.
+    for (const [k, base, amp, phase] of [
+      ["green", 0.42, 5, 0.3],
+      ["pink", 0.55, 4, 2.1],
+    ] as const) {
+      for (let x = 0; x < width; x++) {
+        const yc = Math.round(farLine * base + amp * Math.sin(x / 17 + phase) + 2 * Math.sin(x / 6 + phase));
+        for (let dy = -3; dy <= 3; dy++) {
+          const y = yc + dy;
+          if (y <= garlandH + 2 || y >= farLine - 2) continue;
+          const keep = Math.abs(dy) <= 1 ? (x + y) % 2 === 0 : (x + y) % 4 === 0;
+          if (keep) dot(x, y, k === "green" ? "greenLight" : "pink");
+        }
+      }
+    }
+    p.stars(rng, Math.floor((width * farLine) / 45), farLine - 6, pal.star);
+    p.moon(width - 18, garlandH + 8, 6, true);
   } else {
-    // Soft snow clouds: rows of overlapping puffs with a shaded base.
-    for (let i = 0; i < Math.max(2, Math.floor(width / 55)); i++) {
-      const cx = Math.floor(((i + 0.5) * width) / Math.max(2, Math.floor(width / 55)) + rng.range(-12, 12));
-      const cy = rng.int(5, Math.max(6, Math.floor(horizon * 0.3)));
+    // Soft snow clouds, below the garland.
+    const clouds = Math.max(2, Math.floor((width * farLine) / 2600));
+    for (let i = 0; i < clouds; i++) {
+      const cx = Math.floor(((i + 0.5) * width) / clouds + rng.range(-12, 12)) % width;
+      const cy = rng.int(garlandH + 10, Math.max(garlandH + 11, farLine - 14));
       for (const [dx, dy, r] of [
         [-9, 2, 4],
         [-3, 0, 6],
@@ -141,14 +163,53 @@ export function renderGingerbreadVillage(width: number, height: number, groundY:
     }
   }
 
-  // --- distant hills with snowy firs and tiny lit cottages ----------------
+  // A shining Christmas star with long rays, and small gold sparkles.
+  {
+    const sx = Math.round(width * 0.28);
+    const sy = Math.max(garlandH + 12, Math.round(farLine * 0.42));
+    const ray = Math.max(5, Math.min(12, Math.round(farLine * 0.12)));
+    for (let i = 1; i <= ray; i++) {
+      const k: Key = i > ray * 0.6 ? "goldDark" : "gold";
+      dot(sx + i, sy, k);
+      dot(sx - i, sy, k);
+      dot(sx, sy + i + Math.round(ray * 0.4), k);
+      dot(sx, sy - i, k);
+      if (i <= ray / 2.5)
+        for (const [dx, dy] of [
+          [i, i],
+          [-i, i],
+          [i, -i],
+          [-i, -i],
+        ] as const)
+          dot(sx + dx, sy + dy, "goldDark");
+    }
+    disk(sx, sy, 1, "gold");
+    dot(sx, sy, "star");
+    for (let i = 0; i < Math.floor((width * farLine) / 900); i++) {
+      const x = rng.int(2, width - 3);
+      const y = rng.int(garlandH + 6, Math.max(garlandH + 7, farLine - 8));
+      dot(x, y, "gold");
+      if (rng.next() < 0.4)
+        for (const [dx, dy] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ] as const)
+          dot(x + dx, y + dy, "goldDark");
+    }
+  }
+
+  // --- snowy hills in two layers, rising behind the village ------------------
   const ph = rng.range(0, 6.28);
-  const hillTop = (x: number): number => Math.round(horizon - 3 - 3 * Math.sin(x / 21 + ph) - 1.5 * Math.sin(x / 8 + ph));
-  for (let x = 0; x < width; x++) for (let y = hillTop(x); y < height; y++) dot(x, y, y < hillTop(x) + 2 ? "hill" : "hillShade");
+  const farTop = (x: number): number => Math.round(farLine - 3 * Math.sin(x / 23 + ph) - 1.5 * Math.sin(x / 8 + ph));
+  const nearTop = (x: number): number =>
+    Math.round(horizon - Math.round(rise * 0.45) - 2.5 * Math.sin(x / 15 + ph * 2) - Math.sin(x / 5 + ph));
+  for (let x = 0; x < width; x++) for (let y = farTop(x); y < height; y++) dot(x, y, y < farTop(x) + 2 ? "hill" : "hillShade");
+  // Far hills: snowy firs and tiny cottages with a lit window.
   for (let x = rng.int(1, 6); x < width; x += rng.int(5, 10)) {
-    const base = hillTop(x) + 1;
-    if (rng.next() < 0.2) {
-      // A tiny cottage far away: red roof under snow, one lit window.
+    const base = farTop(x) + 1;
+    if (rng.next() < 0.22) {
       rect(x - 2, base - 3, x + 2, base, "gingerShade");
       for (let i = 0; i < 3; i++) rect(x - 3 + i, base - 4 - i, x + 3 - i, base - 4 - i, i === 2 ? "snow" : "red");
       dot(x - 3, base - 4, "snow");
@@ -160,6 +221,27 @@ export function renderGingerbreadVillage(width: number, height: number, groundY:
     for (let y = 0; y < h; y++) {
       const half = Math.floor((y + 1) / 2.4);
       for (let dx = -half; dx <= half; dx++) dot(x + dx, base - h + y, y % 3 === 0 || Math.abs(dx) === half ? "hill" : "greenDark");
+    }
+  }
+  // Near hills, brighter, with a few bigger cottages and firs.
+  for (let x = 0; x < width; x++)
+    for (let y = nearTop(x); y < height; y++) dot(x, y, y < nearTop(x) + 2 ? "snow" : rng.next() < 0.06 ? "snowShade" : "hill");
+  for (let x = rng.int(4, 12); x < width - 4; x += rng.int(14, 24)) {
+    const base = nearTop(x) + 2;
+    if (rng.next() < 0.5) {
+      rect(x - 4, base - 5, x + 4, base, "ginger");
+      rect(x + 3, base - 5, x + 4, base, "gingerShade");
+      for (let i = 0; i < 4; i++) rect(x - 5 + i, base - 6 - i, x + 5 - i, base - 6 - i, i === 3 ? "snow" : i === 0 ? "snow" : "red");
+      dot(x - 2, base - 3, "window");
+      dot(x + 2, base - 3, "window");
+      rect(x - 1, base - 2, x, base, "red");
+    } else {
+      const h = rng.int(10, 13);
+      for (let y = 0; y < h; y++) {
+        const half = Math.floor((y + 1) / 2.2);
+        for (let dx = -half; dx <= half; dx++) dot(x + dx, base - h + y, y % 4 === 0 ? "snow" : dx < 0 ? "green" : "greenDark");
+      }
+      dot(x, base - h - 1, "gold");
     }
   }
 
@@ -207,6 +289,8 @@ export function renderGingerbreadVillage(width: number, height: number, groundY:
     }
     if (rng.next() < 0.05) dot(x, groundY + rng.int(0, Math.max(0, height - groundY - 1)), night ? "gold" : "snowDeep");
   }
+  garland();
+
   // Sweets in the snow: peppermints and wrapped candies.
   for (let i = 0; i < Math.floor(width / 14); i++) {
     const x = rng.int(2, width - 3);
@@ -496,6 +580,91 @@ export function renderGingerbreadVillage(width: number, height: number, groundY:
     rect(x - 2, base - 15, x + 2, base - 14, "red");
     rect(x - 3, base - 14, x + 3, base - 14, "icing");
     dot(x, base - 16, "icing");
+  }
+
+  /**
+   * A pine garland swagged across the top of the view, with a red bow at
+   * every hook and ornaments hanging on gold threads of different lengths.
+   */
+  function garland(): void {
+    const swag = 36;
+    const sag = Math.max(3, Math.round(garlandH * 0.45));
+    const hooks: number[] = [];
+    for (let x0 = -swag / 2; x0 < width + swag; x0 += swag) hooks.push(Math.round(x0));
+    const yAt = (x: number): number => {
+      const i = Math.floor((x + swag / 2) / swag);
+      const u = (x - hooks[0]! - i * swag) / swag;
+      return 1 + Math.round(sag * Math.sin(Math.PI * Math.min(1, Math.max(0, u))));
+    };
+    // Hanging ornaments first, so the garland covers the threads' tops.
+    for (let x = hooks[0]! + 6; x < width; x += rng.int(5, 8)) {
+      const y0 = yAt(x) + 2;
+      const len = rng.int(2, Math.max(3, garlandH - 2));
+      for (let y = y0; y < y0 + len; y++) dot(x, y, "goldDark");
+      const y = y0 + len;
+      const kind = rng.next();
+      if (kind < 0.45) {
+        const [c, d] = rng.pick([
+          ["red", "redDark"],
+          ["gold", "goldDark"],
+          ["red", "redDark"],
+          ["icing", "snowShade"],
+        ] as const);
+        disk(x, y + 1, 1, c);
+        dot(x + 1, y + 2, d);
+        dot(x, y + 2, d);
+        dot(x - 1, y, "icing");
+        dot(x, y - 0, "goldDark");
+      } else if (kind < 0.75) {
+        // A little gold star.
+        for (const [dx, dy] of [
+          [0, 0],
+          [0, 1],
+          [-1, 1],
+          [1, 1],
+          [0, 2],
+          [-1, 3],
+          [1, 3],
+        ] as const)
+          dot(x + dx, y + dy, dy === 1 && dx === 0 ? "star" : "gold");
+      } else {
+        // A hanging candy cane.
+        dot(x, y, "icing");
+        dot(x + 1, y - 1, "red");
+        dot(x + 2, y, "icing");
+        for (let dy = 1; dy <= 4; dy++) dot(x, y + dy, dy % 2 ? "red" : "icing");
+      }
+    }
+    // The pine garland itself: a thick, shaded rope of needles.
+    for (let x = 0; x < width; x++) {
+      const y = yAt(x);
+      for (let dy = -1; dy <= 1; dy++) dot(x, y + dy, dy === -1 ? "greenLight" : dy === 1 ? "greenDark" : "green");
+      if ((x * 7) % 5 === 0) dot(x, y + 2, "greenDark");
+      if ((x * 3) % 7 === 0) dot(x, y - 2, "green");
+      if (x % 6 === 3) dot(x, y, (["red", "gold", "icing"] as const)[((x / 6) % 3) | 0]!);
+    }
+    // A red bow at every hook.
+    for (const hx of hooks) {
+      if (hx < -4 || hx > width + 4) continue;
+      for (const [dx, dy, k] of [
+        [-3, 0, "red"],
+        [-2, -1, "red"],
+        [-2, 0, "redLight"],
+        [-2, 1, "red"],
+        [-1, 0, "red"],
+        [0, 0, "redDark"],
+        [1, 0, "red"],
+        [2, -1, "red"],
+        [2, 0, "redLight"],
+        [2, 1, "red"],
+        [3, 0, "red"],
+        [-1, 2, "red"],
+        [-1, 3, "redDark"],
+        [1, 2, "red"],
+        [1, 3, "redDark"],
+      ] as [number, number, Key][])
+        dot(hx + dx, 1 + dy, k);
+    }
   }
 
   /** A big candy cane with a hook and diagonal red and white stripes. */
