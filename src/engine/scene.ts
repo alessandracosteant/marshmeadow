@@ -52,6 +52,24 @@ export function fitScale(widthDevicePx: number, heightDevicePx: number): number 
   return Math.max(1, Math.min(Math.floor(widthDevicePx / FIT_WIDTH), Math.floor(heightDevicePx / FIT_HEIGHT)));
 }
 
+/** What the editor's body classes say about the colour theme. */
+export interface ThemeClasses {
+  highContrast: boolean;
+  highContrastLight: boolean;
+  dark: boolean;
+}
+
+/**
+ * Day or night for the worlds. High-contrast themes always win (flat,
+ * accessible backgrounds); otherwise the user's choice, or the theme when
+ * the choice is `auto`.
+ */
+export function themeKindFor(t: ThemeClasses, timeOfDay: "day" | "night" | "auto"): ThemeKind {
+  if (t.highContrast) return t.highContrastLight ? "hc-light" : "hc-dark";
+  if (timeOfDay === "auto") return t.dark ? "night" : "day";
+  return timeOfDay;
+}
+
 export function outlineStyle(theme: ThemeKind): OutlineStyle {
   return theme === "hc-dark" || theme === "hc-light" ? "ink" : "soft";
 }

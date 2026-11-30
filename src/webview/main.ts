@@ -6,7 +6,7 @@
 import { renderEnvironment, resolveEnvironment } from "../engine/env/index.ts";
 import { parallaxItems } from "../engine/env/parallax.ts";
 import { FixedTimestep } from "../engine/physics/timestep.ts";
-import { type DrawItem, type ThemeKind, buildScene, deviceScale, fitScale, hitTest } from "../engine/scene.ts";
+import { type DrawItem, type ThemeKind, buildScene, deviceScale, fitScale, hitTest, themeKindFor } from "../engine/scene.ts";
 import { rasterize } from "../engine/sprite/raster.ts";
 import { SPRITE, World } from "../engine/world.ts";
 import { BrushMeter } from "../engine/pamper.ts";
@@ -77,8 +77,14 @@ function save(): void {
 
 function readTheme(): ThemeKind {
   const c = document.body.classList;
-  if (c.contains("vscode-high-contrast")) return c.contains("vscode-high-contrast-light") ? "hc-light" : "hc-dark";
-  return c.contains("vscode-dark") ? "night" : "day";
+  return themeKindFor(
+    {
+      highContrast: c.contains("vscode-high-contrast"),
+      highContrastLight: c.contains("vscode-high-contrast-light"),
+      dark: c.contains("vscode-dark"),
+    },
+    settings.timeOfDay,
+  );
 }
 
 const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");

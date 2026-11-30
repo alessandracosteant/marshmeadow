@@ -2,7 +2,7 @@
   "name": "marshmeadow",
   "displayName": "%displayName%",
   "description": "%description%",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "publisher": "alessandracosteant",
   "license": "MIT",
@@ -100,6 +100,12 @@
         "command": "marshmeadow.changeEnvironment",
         "title": "%command.changeEnvironment%",
         "category": "%category%"
+      },
+      {
+        "command": "marshmeadow.changeTimeOfDay",
+        "title": "%command.changeTimeOfDay%",
+        "category": "%category%",
+        "icon": "$(color-mode)"
       }
     ],
     "menus": {
@@ -138,6 +144,11 @@
           "command": "marshmeadow.changeEnvironment",
           "when": "view == marshmeadow.explorerView || view == marshmeadow.panelView",
           "group": "3_world@1"
+        },
+        {
+          "command": "marshmeadow.changeTimeOfDay",
+          "when": "view == marshmeadow.explorerView || view == marshmeadow.panelView",
+          "group": "3_world@2"
         }
       ]
     },
@@ -180,17 +191,34 @@
             "sugar-castle",
             "strawberry-meadow",
             "cotton-candy-sky",
-            "starlight-dream"
+            "starlight-dream",
+            "gingerbread-village"
           ],
           "enumDescriptions": [
             "%config.environment.0%",
             "%config.environment.1%",
             "%config.environment.2%",
             "%config.environment.3%",
-            "%config.environment.4%"
+            "%config.environment.4%",
+            "%config.environment.5%"
           ],
           "default": "auto",
           "description": "%config.environment%"
+        },
+        "marshmeadow.timeOfDay": {
+          "type": "string",
+          "enum": [
+            "day",
+            "night",
+            "auto"
+          ],
+          "default": "day",
+          "enumDescriptions": [
+            "%config.timeOfDay.0%",
+            "%config.timeOfDay.1%",
+            "%config.timeOfDay.2%"
+          ],
+          "description": "%config.timeOfDay%"
         },
         "marshmeadow.petSize": {
           "type": "string",

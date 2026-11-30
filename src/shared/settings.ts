@@ -1,5 +1,12 @@
 /** `marshmeadow.*` settings as the webview sees them. */
-export const ENVIRONMENTS = ["auto", "sugar-castle", "strawberry-meadow", "cotton-candy-sky", "starlight-dream"] as const;
+export const ENVIRONMENTS = [
+  "auto",
+  "sugar-castle",
+  "strawberry-meadow",
+  "cotton-candy-sky",
+  "starlight-dream",
+  "gingerbread-village",
+] as const;
 export type Environment = (typeof ENVIRONMENTS)[number];
 /** CSS pixels per art pixel: a 24-px sprite is 24, 48 or 72 px tall at 100% zoom. */
 export const PET_SIZES = { small: 1, medium: 2, large: 3 } as const;
@@ -10,13 +17,18 @@ export const PARTICLE_MODES = ["full", "reduced", "off"] as const;
 export type ParticleMode = (typeof PARTICLE_MODES)[number];
 export const POSITIONS = ["explorer", "panel"] as const;
 
+/** Day or night for the worlds; `auto` follows the colour theme. */
+export const TIMES_OF_DAY = ["day", "night", "auto"] as const;
+export type TimeOfDay = (typeof TIMES_OF_DAY)[number];
+
 export interface ViewSettings {
   environment: Environment;
   petSize: PetSize;
   particles: ParticleMode;
+  timeOfDay: TimeOfDay;
 }
 
-export const DEFAULT_SETTINGS: ViewSettings = { environment: "auto", petSize: "auto", particles: "full" };
+export const DEFAULT_SETTINGS: ViewSettings = { environment: "auto", petSize: "auto", particles: "full", timeOfDay: "day" };
 export const DEFAULT_MAX_PETS = 10;
 export const MAX_PETS_LIMIT = 30;
 
@@ -29,6 +41,7 @@ export function parseSettings(x: unknown): ViewSettings {
     environment: oneOf(ENVIRONMENTS, o["environment"], DEFAULT_SETTINGS.environment),
     petSize: oneOf(PET_SIZE_NAMES, o["petSize"], DEFAULT_SETTINGS.petSize),
     particles: oneOf(PARTICLE_MODES, o["particles"], DEFAULT_SETTINGS.particles),
+    timeOfDay: oneOf(TIMES_OF_DAY, o["timeOfDay"], DEFAULT_SETTINGS.timeOfDay),
   };
 }
 

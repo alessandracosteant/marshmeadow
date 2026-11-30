@@ -36,13 +36,14 @@ The pets appear in the **Marshmeadow** view in the Explorer. Set `marshmeadow.po
 
 Accessories for _Dress Up_: a bow, pearls, heart glasses, a tiara, and a cape for ponies.
 
-There are four worlds: `sugar-castle`, `strawberry-meadow`, `cotton-candy-sky` and `starlight-dream`. Each has a day and a night version, which follow your colour theme.
+There are five worlds: `sugar-castle`, `strawberry-meadow`, `cotton-candy-sky`, `starlight-dream` and the snowy `gingerbread-village`. Each has a day and a night version. You choose which one with `marshmeadow.timeOfDay`, or let it follow your colour theme.
 
 ## Settings
 
 | Setting                                 | Values                                                    | Default                    |
 | --------------------------------------- | --------------------------------------------------------- | -------------------------- |
-| `marshmeadow.environment`               | `auto`, or one of the four worlds                         | `auto` (follows the theme) |
+| `marshmeadow.environment`               | `auto`, or one of the five worlds                         | `auto` (follows the theme) |
+| `marshmeadow.timeOfDay`                 | `day`, `night`, `auto` (follows the theme)                | `day`                      |
 | `marshmeadow.petSize`                   | `auto` (fits the whole scene), `small`, `medium`, `large` | `auto`                     |
 | `marshmeadow.position`                  | `explorer`, `panel`                                       | `explorer`                 |
 | `marshmeadow.particles`                 | `full`, `reduced`, `off`                                  | `full`                     |

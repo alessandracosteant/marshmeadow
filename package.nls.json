@@ -16,7 +16,7 @@
   "view.name": "Marshmeadow",
   "config.title": "Marshmeadow Pets",
   "config.environment": "Where your pets live. Day or night follows the colour theme.",
-  "config.environment.0": "Follow the colour theme: sugar-castle on light themes, starlight-dream on dark ones",
+  "config.environment.0": "Choose the world for you: sugar-castle by day, starlight-dream by night",
   "config.environment.1": "A pink sugar kingdom with a rainbow, a candy castle and frosting hills",
   "config.environment.2": "A strawberry meadow with mint hills",
   "config.environment.3": "A fluffy cloud floor among pastel cloud banks",
@@ -31,5 +31,11 @@
   "config.petSize.0": "Fit the whole scene in the view (at least 160 × 56 art pixels)",
   "config.petSize.1": "24 px tall at 100% zoom",
   "config.petSize.2": "48 px tall at 100% zoom",
-  "config.petSize.3": "72 px tall at 100% zoom"
+  "config.petSize.3": "72 px tall at 100% zoom",
+  "command.changeTimeOfDay": "Day or Night",
+  "config.timeOfDay": "Day or night in the pets' world. Choose it yourself, or let it follow the colour theme.",
+  "config.timeOfDay.0": "Always day: soft, light colours",
+  "config.timeOfDay.1": "Always night: deep colours, stars and lit windows",
+  "config.timeOfDay.2": "Follow the colour theme: day on light themes, night on dark ones",
+  "config.environment.5": "A snowy gingerbread village with decorated trees and candy canes"
 }

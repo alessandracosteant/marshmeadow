@@ -19,7 +19,12 @@ export interface DriftLayer {
   count: number;
   grid: Grid;
   band: [number, number];
+  /** Falls (snow) instead of drifting sideways. */
+  fall?: boolean;
 }
+
+const FLAKE: Grid = ["h"];
+const FLAKE_BIG: Grid = [".h.", "hwh", ".h."];
 
 export const LAYERS: Record<string, readonly DriftLayer[]> = {
   "sugar-castle": [
@@ -36,7 +41,23 @@ export const LAYERS: Record<string, readonly DriftLayer[]> = {
     { z: 2, count: 2, grid: CLOUD_BIG, band: [0.4, 0.6] },
   ],
   "starlight-dream": [{ z: 5, count: 3, grid: CLOUD_SMALL, band: [0.1, 0.5] }],
+  "gingerbread-village": [
+    { z: 4, count: 40, grid: FLAKE, band: [0, 1], fall: true },
+    { z: 2, count: 14, grid: FLAKE_BIG, band: [0, 1], fall: true },
+  ],
 };
+
+/** y of a falling flake: y0 + (3v/z)·t, wrapped to [-h, height). Snow falls three times faster than clouds drift. */
+export function fallY(y0: number, z: number, t: number, height: number, h: number): number {
+  const span = height + h;
+  return ((((y0 + ((DRIFT_SPEED * 3) / z) * t + h) % span) + span) % span) - h;
+}
+
+function snowPalette(theme: ThemeKind): Palette {
+  const flake = theme === "night" ? "#e8eefc" : "#ffffff";
+  const edge = theme === "night" ? "#b8c4e6" : "#dde6f2";
+  return { o: edge, b: flake, B: flake, h: flake, m: flake, M: flake, e: edge, w: edge, c: flake };
+}
 
 function cloudPalette(env: string, theme: ThemeKind): Palette {
   const dream = env === "starlight-dream";
@@ -57,7 +78,8 @@ export function driftX(x0: number, z: number, t: number, width: number, w: numbe
 export function parallaxItems(env: string, theme: ThemeKind, width: number, horizon: number, t: number, still: boolean): DrawItem[] {
   if (theme === "hc-dark" || theme === "hc-light") return [];
   const layers = LAYERS[env] ?? [];
-  const palette = cloudPalette(env, theme);
+  const clouds = cloudPalette(env, theme);
+  const snow = snowPalette(theme);
   const rng = createRng(17);
   const items: DrawItem[] = [];
   // Far layers (large z) first.
@@ -65,11 +87,24 @@ export function parallaxItems(env: string, theme: ThemeKind, width: number, hori
     const w = layer.grid[0]?.length ?? 0;
     for (let i = 0; i < layer.count; i++) {
       const x0 = ((i + rng.next() * 0.6) * (width + w)) / layer.count;
+      if (layer.fall) {
+        // Snow falls through the whole view down to the ground, swaying a little.
+        const y0 = rng.next() * (horizon + 8);
+        items.push({
+          key: `snow/${theme}/${w}`,
+          grid: layer.grid,
+          palette: snow,
+          x: still ? x0 : x0 + Math.sin(t * 0.8 + i) * 1.5,
+          y: still ? y0 : fallY(y0, layer.z, t, horizon + 8, layer.grid.length),
+          alpha: 1,
+        });
+        continue;
+      }
       const y = Math.round(horizon * (layer.band[0] + rng.next() * (layer.band[1] - layer.band[0])));
       items.push({
         key: `cloud/${env}/${theme}/${w}`,
         grid: layer.grid,
-        palette,
+        palette: clouds,
         x: still ? x0 - w / 2 : driftX(x0, layer.z, t, width, w),
         y,
         alpha: 1,

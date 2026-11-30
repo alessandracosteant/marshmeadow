@@ -6,6 +6,13 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-11-30
+
+### Added
+
+- **Gingerbread village.** A new snowy world with gingerbread houses, decorated trees and candy canes, and snow falling in two layers. At night the windows and baubles glow.
+- **Day or night.** A new setting, `marshmeadow.timeOfDay`, and a _Day or Night_ command. It defaults to `day`. The worlds no longer turn dark just because the colour theme is dark; choose `auto` to bring that back. High-contrast themes keep their flat, accessible backgrounds.
+
 ## [0.1.3] - 2026-11-28
 
 ### Changed

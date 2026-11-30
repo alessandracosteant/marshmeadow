@@ -113,6 +113,8 @@ describe("messages", () => {
 
   it("falls back to defaults for invalid settings", () => {
     expect(parseSettings({ petSize: "huge", particles: "off" })).toEqual({ ...DEFAULT_SETTINGS, particles: "off" });
+    expect(parseSettings({ timeOfDay: "night" }).timeOfDay).toBe("night");
+    expect(parseSettings({ timeOfDay: "dusk" }).timeOfDay).toBe("day");
     expect(clampMaxPets(500)).toBe(30);
     expect(clampMaxPets(0)).toBe(1);
     expect(clampMaxPets("x")).toBe(10);

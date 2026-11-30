@@ -72,7 +72,7 @@ describe("webview", () => {
       {
         type: "init",
         pets: [expect.objectContaining({ species: "pony" })],
-        settings: { environment: "auto", petSize: "auto", particles: "full" },
+        settings: { environment: "auto", petSize: "auto", particles: "full", timeOfDay: "day" },
         strings: expect.objectContaining({ here: "Here: {0}." }),
       },
       { type: "throwStar" },
@@ -153,6 +153,15 @@ describe("commands", () => {
     fake.answers.push(pony.name, ["Tiara", "Little cape"]);
     await run("dressUp");
     expect(globalState.get<{ accessories: string[] }[]>("marshmeadow.pets.v1")![0]!.accessories).toEqual(["cape", "tiara"]);
+  });
+
+  it("lets people choose day or night instead of following the theme", async () => {
+    boot();
+    const view = ready();
+    fake.answers.push("Night");
+    await run("changeTimeOfDay");
+    expect(fake.config["timeOfDay"]).toBe("night");
+    expect(view.posted.at(-1)).toEqual({ type: "settings", settings: expect.objectContaining({ timeOfDay: "night" }) });
   });
 
   it("can spawn a marsh kitten in the white (vanilla) colours", async () => {

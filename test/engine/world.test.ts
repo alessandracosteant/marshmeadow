@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { ENVIRONMENT_IDS, renderEnvironment, resolveEnvironment } from "../../src/engine/env/index.ts";
-import { DRIFT_SPEED, driftX, parallaxItems } from "../../src/engine/env/parallax.ts";
+import { DRIFT_SPEED, driftX, fallY, parallaxItems } from "../../src/engine/env/parallax.ts";
 import { renderMeadow } from "../../src/engine/env/meadow.ts";
 import { BrushMeter } from "../../src/engine/pamper.ts";
 import { rainbowAlpha, rainbowOverlay } from "../../src/engine/rainbow-overlay.ts";
 import { renderSoftware } from "../../src/engine/render/soft.ts";
-import { FIT_HEIGHT, FIT_WIDTH, buildScene, deviceScale, fitScale, frameIndex, hitTest } from "../../src/engine/scene.ts";
+import { FIT_HEIGHT, FIT_WIDTH, buildScene, deviceScale, fitScale, frameIndex, hitTest, themeKindFor } from "../../src/engine/scene.ts";
 import { type PetSpec, SPRITE, World } from "../../src/engine/world.ts";
 
 const specs: PetSpec[] = [
@@ -79,6 +79,17 @@ describe("world", () => {
 });
 
 describe("scene", () => {
+  it("uses the chosen time of day, the theme only when auto, and always honours high contrast", () => {
+    const dark = { highContrast: false, highContrastLight: false, dark: true };
+    const light = { ...dark, dark: false };
+    expect(themeKindFor(dark, "day")).toBe("day");
+    expect(themeKindFor(light, "night")).toBe("night");
+    expect(themeKindFor(dark, "auto")).toBe("night");
+    expect(themeKindFor(light, "auto")).toBe("day");
+    expect(themeKindFor({ highContrast: true, highContrastLight: false, dark: true }, "day")).toBe("hc-dark");
+    expect(themeKindFor({ highContrast: true, highContrastLight: true, dark: false }, "night")).toBe("hc-light");
+  });
+
   it("auto size frames at least 160 × 56 art pixels, like the demo GIF", () => {
     // A 300-px sidebar at 100%: k = 1, 300 art px across (pets 24 px tall).
     expect(fitScale(300, 600)).toBe(1);
@@ -179,6 +190,18 @@ describe("meadow and software renderer", () => {
       expect(x).toBeGreaterThanOrEqual(-15);
       expect(x).toBeLessThan(200);
     }
+  });
+
+  it("lets snow fall at 3v/z, wrap from the ground back to the top, and stop under reduced motion", () => {
+    expect(fallY(0, 2, 1, 100, 3) - fallY(0, 2, 0, 100, 3)).toBeCloseTo((DRIFT_SPEED * 3) / 2, 9);
+    for (let t = 0; t < 300; t += 3.7) {
+      const y = fallY(10, 4, t, 60, 1);
+      expect(y).toBeGreaterThanOrEqual(-1);
+      expect(y).toBeLessThan(60);
+    }
+    const snow = (t: number, still: boolean) => parallaxItems("gingerbread-village", "day", 160, 50, t, still).map((i) => i.y);
+    expect(snow(0, true)).toEqual(snow(20, true));
+    expect(snow(0, false)).not.toEqual(snow(2, false));
   });
 
   it("keeps parallax still under reduced motion, and draws far layers first", () => {

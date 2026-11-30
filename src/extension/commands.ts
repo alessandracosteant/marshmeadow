@@ -13,7 +13,7 @@ import {
   randomName,
   serializePets,
 } from "../shared/pets.ts";
-import { ENVIRONMENTS, clampMaxPets } from "../shared/settings.ts";
+import { ENVIRONMENTS, TIMES_OF_DAY, clampMaxPets } from "../shared/settings.ts";
 import type { PetStore } from "./store.ts";
 import { type PetViews, activeViewId } from "./views.ts";
 
@@ -165,6 +165,15 @@ export function registerCommands(context: vscode.ExtensionContext, store: PetSto
     void vscode.window.showInformationMessage(
       skipped > 0 ? t("Imported {0} ({1} skipped).", count(added), skipped) : t("Imported {0}.", count(added)),
     );
+  });
+
+  reg("changeTimeOfDay", async () => {
+    const labels: Record<(typeof TIMES_OF_DAY)[number], string> = { day: t("Day"), night: t("Night"), auto: t("Follow the colour theme") };
+    const pick = await vscode.window.showQuickPick(
+      TIMES_OF_DAY.map((id) => ({ label: labels[id], id })),
+      { title: t("Day or night") },
+    );
+    if (pick) await vscode.workspace.getConfiguration("marshmeadow").update("timeOfDay", pick.id, vscode.ConfigurationTarget.Global);
   });
 
   reg("changeEnvironment", async () => {

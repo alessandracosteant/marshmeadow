@@ -16,7 +16,7 @@
   "view.name": "Marshmeadow",
   "config.title": "Marshmeadow Pets",
   "config.environment": "Dove vivono i tuoi pet. Giorno o notte seguono il tema dei colori.",
-  "config.environment.0": "Segue il tema dei colori: castello di zucchero con i temi chiari, sogno di stelle con quelli scuri",
+  "config.environment.0": "Sceglie il mondo per te: castello di zucchero di giorno, sogno di stelle di notte",
   "config.environment.1": "Un regno di zucchero rosa con arcobaleno, castello di caramelle e colline di glassa",
   "config.environment.2": "Un prato di fragole con colline color menta",
   "config.environment.3": "Un pavimento di nuvole soffici tra banchi di nuvole pastello",
@@ -31,5 +31,11 @@
   "config.petSize.0": "Fa entrare tutta la scena nella vista (almeno 160 × 56 pixel d'arte)",
   "config.petSize.1": "24 px di altezza con zoom al 100%",
   "config.petSize.2": "48 px di altezza con zoom al 100%",
-  "config.petSize.3": "72 px di altezza con zoom al 100%"
+  "config.petSize.3": "72 px di altezza con zoom al 100%",
+  "command.changeTimeOfDay": "Giorno o notte",
+  "config.timeOfDay": "Giorno o notte nel mondo dei pet. Sceglilo tu, oppure lascialo seguire il tema dei colori.",
+  "config.timeOfDay.0": "Sempre giorno: colori chiari e morbidi",
+  "config.timeOfDay.1": "Sempre notte: colori profondi, stelle e finestre illuminate",
+  "config.timeOfDay.2": "Segue il tema dei colori: giorno con i temi chiari, notte con quelli scuri",
+  "config.environment.5": "Un villaggio di pan di zenzero innevato, con alberi addobbati e bastoncini di zucchero"
 }

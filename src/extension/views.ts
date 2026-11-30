@@ -8,7 +8,12 @@ export const VIEW_IDS = { explorer: "marshmeadow.explorerView", panel: "marshmea
 
 export function readSettings(): ViewSettings {
   const c = vscode.workspace.getConfiguration("marshmeadow");
-  return parseSettings({ environment: c.get("environment"), petSize: c.get("petSize"), particles: c.get("particles") });
+  return parseSettings({
+    environment: c.get("environment"),
+    petSize: c.get("petSize"),
+    particles: c.get("particles"),
+    timeOfDay: c.get("timeOfDay"),
+  });
 }
 
 export function webviewStrings(): WebviewStrings {
