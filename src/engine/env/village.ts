@@ -20,37 +20,46 @@ import type { Image } from "./meadow.ts";
 import { painter } from "./paint.ts";
 
 const DAY = {
+  // A soft winter sky in the village palette: dusty rose above, cream and ivory at the horizon.
   sky: [
-    { L: 0.8, C: 0.09, h: 15 },
-    { L: 0.84, C: 0.08, h: 20 },
-    { L: 0.88, C: 0.065, h: 30 },
-    { L: 0.92, C: 0.05, h: 45 },
-    { L: 0.95, C: 0.035, h: 60 },
+    { L: 0.86, C: 0.045, h: 22 },
+    { L: 0.89, C: 0.04, h: 38 },
+    { L: 0.92, C: 0.032, h: 60 },
+    { L: 0.945, C: 0.025, h: 75 },
+    { L: 0.965, C: 0.018, h: 85 },
   ],
-  cloud: { L: 0.96, C: 0.015, h: 20 },
-  cloudShade: { L: 0.9, C: 0.035, h: 15 },
+  cloud: { L: 0.975, C: 0.01, h: 70 },
+  cloudShade: { L: 0.92, C: 0.025, h: 40 },
   hill: { L: 0.96, C: 0.012, h: 250 },
   hillShade: { L: 0.9, C: 0.025, h: 250 },
   snow: { L: 0.99, C: 0.005, h: 250 },
   snowShade: { L: 0.9, C: 0.03, h: 250 },
   snowDeep: { L: 0.84, C: 0.04, h: 255 },
-  ginger: { L: 0.67, C: 0.1, h: 58 },
-  gingerLight: { L: 0.74, C: 0.09, h: 65 },
-  gingerShade: { L: 0.57, C: 0.1, h: 50 },
-  outline: { L: 0.38, C: 0.07, h: 40 },
+  // Gingerbread houses in beige and white.
+  ginger: { L: 0.8, C: 0.055, h: 72 },
+  gingerLight: { L: 0.86, C: 0.045, h: 78 },
+  gingerShade: { L: 0.72, C: 0.06, h: 66 },
+  outline: { L: 0.52, C: 0.06, h: 58 },
+  roof: { L: 0.76, C: 0.065, h: 66 },
+  roofLight: { L: 0.83, C: 0.055, h: 72 },
+  roofDark: { L: 0.64, C: 0.07, h: 60 },
+  door: { L: 0.6, C: 0.07, h: 55 },
   icing: { L: 0.99, C: 0.006, h: 80 },
-  red: { L: 0.55, C: 0.19, h: 25 },
-  redLight: { L: 0.66, C: 0.18, h: 25 },
-  redDark: { L: 0.44, C: 0.15, h: 22 },
+  red: { L: 0.55, C: 0.17, h: 25 },
+  redLight: { L: 0.66, C: 0.16, h: 25 },
+  redDark: { L: 0.44, C: 0.14, h: 22 },
   window: { L: 0.88, C: 0.12, h: 88 },
   windowDeep: { L: 0.78, C: 0.14, h: 75 },
   gold: { L: 0.83, C: 0.15, h: 85 },
   goldDark: { L: 0.68, C: 0.13, h: 75 },
-  green: { L: 0.55, C: 0.13, h: 150 },
-  greenLight: { L: 0.64, C: 0.13, h: 145 },
-  greenDark: { L: 0.43, C: 0.1, h: 160 },
+  // A soft sage pine green that sits with the beige, red and gold.
+  green: { L: 0.56, C: 0.065, h: 165 },
+  greenLight: { L: 0.66, C: 0.06, h: 155 },
+  greenDark: { L: 0.44, C: 0.055, h: 178 },
+  pineFar: { L: 0.74, C: 0.035, h: 185 },
+  pineFarDark: { L: 0.66, C: 0.04, h: 195 },
   pink: { L: 0.8, C: 0.1, h: 0 },
-  trunk: { L: 0.45, C: 0.06, h: 50 },
+  trunk: { L: 0.45, C: 0.05, h: 50 },
   smoke: { L: 0.93, C: 0.01, h: 30 },
   carrot: { L: 0.7, C: 0.16, h: 50 },
   coal: { L: 0.3, C: 0.02, h: 280 },
@@ -63,8 +72,8 @@ const NIGHT: typeof DAY = {
     { L: 0.22, C: 0.06, h: 265 },
     { L: 0.26, C: 0.065, h: 275 },
     { L: 0.3, C: 0.07, h: 300 },
-    { L: 0.33, C: 0.08, h: 340 },
-    { L: 0.37, C: 0.09, h: 10 },
+    { L: 0.33, C: 0.07, h: 340 },
+    { L: 0.37, C: 0.075, h: 10 },
   ],
   cloud: { L: 0.42, C: 0.04, h: 290 },
   cloudShade: { L: 0.36, C: 0.04, h: 285 },
@@ -73,24 +82,30 @@ const NIGHT: typeof DAY = {
   snow: { L: 0.84, C: 0.025, h: 250 },
   snowShade: { L: 0.74, C: 0.035, h: 255 },
   snowDeep: { L: 0.66, C: 0.04, h: 260 },
-  ginger: { L: 0.5, C: 0.08, h: 52 },
-  gingerLight: { L: 0.56, C: 0.08, h: 58 },
-  gingerShade: { L: 0.43, C: 0.08, h: 45 },
-  outline: { L: 0.26, C: 0.05, h: 40 },
+  ginger: { L: 0.6, C: 0.045, h: 68 },
+  gingerLight: { L: 0.66, C: 0.04, h: 72 },
+  gingerShade: { L: 0.52, C: 0.05, h: 62 },
+  outline: { L: 0.36, C: 0.05, h: 50 },
+  roof: { L: 0.56, C: 0.055, h: 62 },
+  roofLight: { L: 0.62, C: 0.05, h: 68 },
+  roofDark: { L: 0.46, C: 0.06, h: 56 },
+  door: { L: 0.42, C: 0.06, h: 50 },
   icing: { L: 0.88, C: 0.02, h: 250 },
-  red: { L: 0.47, C: 0.16, h: 25 },
-  redLight: { L: 0.56, C: 0.16, h: 25 },
+  red: { L: 0.47, C: 0.15, h: 25 },
+  redLight: { L: 0.56, C: 0.15, h: 25 },
   redDark: { L: 0.37, C: 0.12, h: 22 },
   // Windows, lights and ornaments glow at night.
   window: { L: 0.92, C: 0.15, h: 90 },
   windowDeep: { L: 0.85, C: 0.16, h: 78 },
   gold: { L: 0.9, C: 0.16, h: 88 },
   goldDark: { L: 0.75, C: 0.14, h: 78 },
-  green: { L: 0.42, C: 0.1, h: 155 },
-  greenLight: { L: 0.5, C: 0.11, h: 150 },
-  greenDark: { L: 0.33, C: 0.08, h: 165 },
+  green: { L: 0.42, C: 0.055, h: 170 },
+  greenLight: { L: 0.5, C: 0.055, h: 160 },
+  greenDark: { L: 0.33, C: 0.045, h: 185 },
+  pineFar: { L: 0.55, C: 0.035, h: 200 },
+  pineFarDark: { L: 0.48, C: 0.035, h: 210 },
   pink: { L: 0.72, C: 0.12, h: 0 },
-  trunk: { L: 0.33, C: 0.05, h: 50 },
+  trunk: { L: 0.33, C: 0.045, h: 50 },
   smoke: { L: 0.6, C: 0.02, h: 280 },
   carrot: { L: 0.62, C: 0.15, h: 50 },
   coal: { L: 0.2, C: 0.02, h: 280 },
@@ -211,17 +226,13 @@ export function renderGingerbreadVillage(width: number, height: number, groundY:
     const base = farTop(x) + 1;
     if (rng.next() < 0.22) {
       rect(x - 2, base - 3, x + 2, base, "gingerShade");
-      for (let i = 0; i < 3; i++) rect(x - 3 + i, base - 4 - i, x + 3 - i, base - 4 - i, i === 2 ? "snow" : "red");
+      for (let i = 0; i < 3; i++) rect(x - 3 + i, base - 4 - i, x + 3 - i, base - 4 - i, i === 2 ? "snow" : "roof");
       dot(x - 3, base - 4, "snow");
       dot(x + 3, base - 4, "snow");
       dot(x, base - 2, "window");
       continue;
     }
-    const h = rng.int(6, 10);
-    for (let y = 0; y < h; y++) {
-      const half = Math.floor((y + 1) / 2.4);
-      for (let dx = -half; dx <= half; dx++) dot(x + dx, base - h + y, y % 3 === 0 || Math.abs(dx) === half ? "hill" : "greenDark");
-    }
+    pine(x, base, rng.int(7, 11), true, rng);
   }
   // Near hills, brighter, with a few bigger cottages and firs.
   for (let x = 0; x < width; x++)
@@ -231,17 +242,12 @@ export function renderGingerbreadVillage(width: number, height: number, groundY:
     if (rng.next() < 0.5) {
       rect(x - 4, base - 5, x + 4, base, "ginger");
       rect(x + 3, base - 5, x + 4, base, "gingerShade");
-      for (let i = 0; i < 4; i++) rect(x - 5 + i, base - 6 - i, x + 5 - i, base - 6 - i, i === 3 ? "snow" : i === 0 ? "snow" : "red");
+      for (let i = 0; i < 4; i++) rect(x - 5 + i, base - 6 - i, x + 5 - i, base - 6 - i, i === 3 ? "snow" : i === 0 ? "snow" : "roof");
       dot(x - 2, base - 3, "window");
       dot(x + 2, base - 3, "window");
-      rect(x - 1, base - 2, x, base, "red");
+      rect(x - 1, base - 2, x, base, "door");
     } else {
-      const h = rng.int(10, 13);
-      for (let y = 0; y < h; y++) {
-        const half = Math.floor((y + 1) / 2.2);
-        for (let dx = -half; dx <= half; dx++) dot(x + dx, base - h + y, y % 4 === 0 ? "snow" : dx < 0 ? "green" : "greenDark");
-      }
-      dot(x, base - h - 1, "gold");
+      pine(x, base, rng.int(12, 16), false, rng);
     }
   }
 
@@ -320,7 +326,7 @@ export function renderGingerbreadVillage(width: number, height: number, groundY:
       if ((x - x0) % 3 !== 0) dot(x, base - 1, "icing");
     }
     // Slim candy-cane corner posts and icing hearts between the windows.
-    for (let y = top + 2; y <= base; y++) for (const x of [x0 + 1, x1 - 1]) dot(x, y, y % 2 === 0 ? "icing" : "red");
+    for (let y = top + 2; y <= base; y++) for (const x of [x0 + 1, x1 - 1]) dot(x, y, y % 2 === 0 ? "icing" : "gingerShade");
     for (const [hx, hy] of [
       [-1, 0],
       [1, 0],
@@ -336,7 +342,7 @@ export function renderGingerbreadVillage(width: number, height: number, groundY:
     for (let y = base - 8; y <= base; y++)
       for (let x = dx0; x <= dx1; x++) {
         const arch = y === base - 8 && (x === dx0 || x === dx1);
-        if (!arch) dot(x, y, x === dx0 || x === dx1 || y === base - 8 ? "icing" : x === cx ? "redDark" : "red");
+        if (!arch) dot(x, y, x === dx0 || x === dx1 || y === base - 8 ? "icing" : x === cx ? "roofDark" : "door");
       }
     dot(dx1 - 1, base - 4, "gold");
     // Candy canes flanking the door and a green garland with red beads above it.
@@ -358,10 +364,12 @@ export function renderGingerbreadVillage(width: number, height: number, groundY:
           const frame = y === wy || y === wy + 5 || x === wx || x === wx + 4 || x === wx + 2 || y === wy + 2;
           dot(x, y, frame ? "icing" : y > wy + 2 ? "windowDeep" : "window");
         }
-      rect(wx - 2, wy + 1, wx - 1, wy + 4, "red");
-      rect(wx + 5, wy + 1, wx + 6, wy + 4, "red");
-      dot(wx - 2, wy + 2, "redDark");
-      dot(wx + 6, wy + 2, "redDark");
+      rect(wx - 2, wy + 1, wx - 1, wy + 4, "icing");
+      rect(wx + 5, wy + 1, wx + 6, wy + 4, "icing");
+      dot(wx - 2, wy + 2, "gingerShade");
+      dot(wx + 6, wy + 2, "gingerShade");
+      dot(wx - 2, wy + 3, "gingerShade");
+      dot(wx + 6, wy + 3, "gingerShade");
       rect(wx - 1, wy + 6, wx + 5, wy + 6, "snow");
     }
     // Roof: red scalloped tiles in a steep triangle that overhangs the walls.
@@ -373,8 +381,12 @@ export function renderGingerbreadVillage(width: number, height: number, groundY:
       for (let x = -half; x <= half; x++) {
         // Scalloped tiles: every third row draws the lower edge of a row of arcs.
         const arc = y % 3 === 2 && (x + (Math.floor(y / 3) % 2) * 2) % 4 !== 0;
+        if (y % 6 === 5 && arc && Math.abs(x) < half) {
+          dot(cx + x - 0.5, top - roofH + y, "icing");
+          continue;
+        }
         const tile: Key =
-          Math.abs(x) === half || arc ? "redDark" : y % 3 === 0 && (x + Math.floor(y / 3) * 2) % 4 === 2 ? "redLight" : "red";
+          Math.abs(x) === half || arc ? "roofDark" : y % 3 === 0 && (x + Math.floor(y / 3) * 2) % 4 === 2 ? "roofLight" : "roof";
         dot(cx + x - 0.5, top - roofH + y, tile);
       }
     }
@@ -399,7 +411,7 @@ export function renderGingerbreadVillage(width: number, height: number, groundY:
     // A brick chimney with a snow cap and a curl of smoke.
     const chx = cx + 6;
     for (let y = top - roofH + 2; y <= top - 6; y++)
-      for (let x = chx; x <= chx + 3; x++) dot(x, y, y % 2 === 0 && x % 2 === 0 ? "icing" : "redDark");
+      for (let x = chx; x <= chx + 3; x++) dot(x, y, y % 2 === 0 && x % 2 === 0 ? "icing" : "roofDark");
     rect(chx - 1, top - roofH + 1, chx + 4, top - roofH + 1, "snow");
     for (const [sx, sy, rr] of [
       [1, -3, 1],
@@ -580,6 +592,41 @@ export function renderGingerbreadVillage(width: number, height: number, groundY:
     rect(x - 2, base - 15, x + 2, base - 14, "red");
     rect(x - 3, base - 14, x + 3, base - 14, "icing");
     dot(x, base - 16, "icing");
+  }
+
+  /**
+   * A small realistic fir for the background: a trunk and three or four
+   * tiers of drooping branches, lit on the left, shaded on the right, with
+   * snow resting on top of every tier. Far firs are paler and bluer.
+   */
+  function pine(x: number, base: number, h: number, far: boolean, r: Rng): void {
+    const mid: Key = far ? "pineFar" : "green";
+    const dark: Key = far ? "pineFarDark" : "greenDark";
+    const light: Key = far ? "hill" : "greenLight";
+    dot(x, base, "trunk");
+    dot(x, base - 1, "trunk");
+    const tiers = h > 10 ? 4 : 3;
+    const tierH = Math.max(3, Math.round((h - 1) / tiers) + 1);
+    for (let t = 0; t < tiers; t++) {
+      const bottom = base - 2 - t * (tierH - 1);
+      const half = Math.max(1, Math.round(h * 0.34 * (1 - t * 0.24)));
+      for (let y = 0; y < tierH; y++) {
+        const w = Math.round((half * (y + 1)) / tierH);
+        const yy = bottom - tierH + 1 + y;
+        for (let dx = -w; dx <= w; dx++) {
+          // Ragged tips: the outermost pixel of a row sometimes droops one lower.
+          if (Math.abs(dx) === w && y === tierH - 1 && r.next() < 0.5) dot(x + dx, yy + 1, dark);
+          dot(x + dx, yy, dx < -w / 3 ? light : dx > w / 3 ? dark : mid);
+        }
+      }
+      // Snow on top of the tier's branches, heavier on the left.
+      const top = bottom - tierH + 1;
+      for (let dx = -half; dx <= half; dx++) {
+        const yy = top + Math.round((tierH - 1) * (Math.abs(dx) / Math.max(1, half)));
+        if (dx <= 0 || r.next() < 0.5) dot(x + dx, yy, "snow");
+      }
+    }
+    dot(x, base - 2 - (tiers - 1) * (tierH - 1) - tierH, "snow");
   }
 
   /**
