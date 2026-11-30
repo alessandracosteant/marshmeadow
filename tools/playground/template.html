@@ -1,0 +1,560 @@
+<title>Marshmeadow Playground</title>
+<meta name="claude:viewport-fit-sides" content="cover" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Nunito:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap"
+/>
+<style>
+  /* Layout: one calm column; the scene is the hero, a control strip under it, then pets and their care side by side. */
+  :root {
+    --bg: oklch(0.982 0.008 340);
+    --surface: oklch(0.997 0.003 340);
+    --ink: oklch(0.32 0.05 320);
+    --muted: oklch(0.5 0.035 320);
+    --line: oklch(0.9 0.02 330);
+    --accent: oklch(0.82 0.09 355);
+    --accent-ink: oklch(0.28 0.06 345);
+    --accent-strong: oklch(0.55 0.15 355);
+    --pressed: oklch(0.93 0.035 335);
+    --frame: oklch(0.45 0.07 330);
+    --st-idle: oklch(0.93 0.012 320);
+    --st-walk: oklch(0.91 0.05 165);
+    --st-hop: oklch(0.9 0.06 355);
+    --st-sit: oklch(0.89 0.05 310);
+    --st-sleep: oklch(0.89 0.045 235);
+    --st-fly: oklch(0.94 0.07 95);
+    --st-chase: oklch(0.89 0.07 55);
+    --st-ink: oklch(0.3 0.05 320);
+    --font-display: "Jost", "Nunito", system-ui, sans-serif;
+    --font-body: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    --radius: 14px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: oklch(0.2 0.025 315);
+      --surface: oklch(0.25 0.03 315);
+      --ink: oklch(0.94 0.018 330);
+      --muted: oklch(0.76 0.03 320);
+      --line: oklch(0.36 0.035 315);
+      --accent: oklch(0.8 0.1 355);
+      --accent-ink: oklch(0.25 0.06 345);
+      --accent-strong: oklch(0.82 0.12 355);
+      --pressed: oklch(0.33 0.045 320);
+      --frame: oklch(0.13 0.03 315);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: oklch(0.2 0.025 315);
+    --surface: oklch(0.25 0.03 315);
+    --ink: oklch(0.94 0.018 330);
+    --muted: oklch(0.76 0.03 320);
+    --line: oklch(0.36 0.035 315);
+    --accent: oklch(0.8 0.1 355);
+    --accent-ink: oklch(0.25 0.06 345);
+    --accent-strong: oklch(0.82 0.12 355);
+    --pressed: oklch(0.33 0.045 320);
+    --frame: oklch(0.13 0.03 315);
+  }
+  html,
+  body {
+    height: auto;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.55 var(--font-body);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap {
+    max-width: 980px;
+    margin: 0 auto;
+    padding-block: 28px 40px;
+    display: grid;
+    gap: 20px;
+  }
+  header {
+    display: grid;
+    gap: 6px;
+  }
+  h1 {
+    font: 500 clamp(24px, 4vw, 32px) / 1.15 var(--font-display);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin: 0;
+  }
+  .lede {
+    margin: 0;
+    color: var(--muted);
+    max-width: 62ch;
+  }
+  .stage-wrap {
+    position: relative;
+  }
+  #stage {
+    display: block;
+    width: 100%;
+    height: clamp(190px, 30vw, 260px);
+    border: 2px solid var(--frame);
+    border-radius: var(--radius);
+    image-rendering: pixelated;
+    background: var(--surface);
+    box-sizing: border-box;
+  }
+  #stage.pointing {
+    cursor: pointer;
+  }
+  #stage.brushing {
+    cursor: grab;
+  }
+  .bubble {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    padding: 2px 10px;
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--ink);
+    border: 2px solid var(--frame);
+    font: 600 14px/1.4 var(--font-body);
+    white-space: nowrap;
+    pointer-events: none;
+    animation: pop 0.15s ease-out;
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -80%);
+    }
+  }
+  .stage-hint {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    top: 10px;
+    margin: 0;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 2px solid var(--frame);
+    font-size: 14px;
+    pointer-events: none;
+  }
+  .hint {
+    margin: 8px 2px 0;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    align-items: end;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  button,
+  select,
+  input {
+    font: inherit;
+    color: inherit;
+  }
+  .btn {
+    border: 2px solid var(--frame);
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 7px 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn.primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .btn:hover {
+    background: var(--pressed);
+  }
+  .btn.primary:hover {
+    background: var(--accent);
+    filter: brightness(1.04);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 3px solid var(--accent-strong);
+    outline-offset: 2px;
+  }
+  .field {
+    display: grid;
+    gap: 4px;
+  }
+  .label {
+    font: 500 11px/1 var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+  .seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: 2px solid var(--frame);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .seg button {
+    border: 0;
+    background: var(--surface);
+    padding: 6px 12px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .seg button + button {
+    border-left: 2px solid var(--line);
+  }
+  .seg button[aria-pressed="true"],
+  #brush[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .readout {
+    font: 12px/1.4 var(--font-mono);
+    color: var(--muted);
+    margin: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+  .lower {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 720px) {
+    .lower {
+      grid-template-columns: 1fr;
+    }
+  }
+  .side {
+    display: grid;
+    gap: 20px;
+    align-content: start;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: grid;
+    gap: 12px;
+  }
+  h2 {
+    font: 500 14px/1.2 var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  h2 small {
+    font: 13px var(--font-mono);
+    color: var(--muted);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  #roster {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .pet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 10px;
+    align-items: center;
+    padding: 6px 6px 6px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+  }
+  .pet[aria-current="true"] {
+    border-color: var(--frame);
+    background: var(--pressed);
+  }
+  .pick {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    text-align: left;
+    cursor: pointer;
+    min-width: 0;
+  }
+  .swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 2px solid var(--frame);
+  }
+  .pet-text {
+    display: grid;
+    min-width: 0;
+  }
+  .pet-text strong {
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pet-meta {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .state {
+    font: 12px/1 var(--font-mono);
+    padding: 5px 8px;
+    border-radius: 999px;
+    background: var(--st-idle);
+    color: var(--st-ink);
+    min-width: 5ch;
+    text-align: center;
+  }
+  .state[data-state="walk"] {
+    background: var(--st-walk);
+  }
+  .state[data-state="hop"],
+  .state[data-state="happy"] {
+    background: var(--st-hop);
+  }
+  .state[data-state="sit"] {
+    background: var(--st-sit);
+  }
+  .state[data-state="sleep"] {
+    background: var(--st-sleep);
+  }
+  .state[data-state="fly"] {
+    background: var(--st-fly);
+  }
+  .state[data-state="chase"] {
+    background: var(--st-chase);
+  }
+  .remove {
+    border: 0;
+    background: transparent;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .remove:hover {
+    background: var(--pressed);
+    color: var(--ink);
+  }
+  #empty {
+    margin: 0;
+    color: var(--muted);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    border: 2px solid var(--line);
+    background: var(--bg);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-color: var(--frame);
+  }
+  #add-form {
+    display: grid;
+    gap: 12px;
+  }
+  #add-form select,
+  #add-form input {
+    width: 100%;
+    box-sizing: border-box;
+    border: 2px solid var(--line);
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 7px 10px;
+  }
+  .name-row {
+    display: flex;
+    gap: 8px;
+  }
+  .name-row input {
+    flex: 1;
+    min-width: 0;
+  }
+  footer {
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 70ch;
+  }
+  footer p {
+    margin: 0;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bubble {
+      animation: none;
+    }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Marshmeadow</h1>
+    <p class="lede">
+      A preview of the pixel pets from the extension, running on the same engine. It is snowing on the gingerbread village.
+    </p>
+  </header>
+
+  <section class="stage-wrap" aria-label="The pets' world">
+    <canvas id="stage" role="img" aria-label="Pastel ponies, marshmallow kittens and a chibi bunny in a snowy gingerbread village"></canvas>
+    <div id="bubble" class="bubble" hidden></div>
+    <p id="stage-hint" class="stage-hint" hidden>Brushing: move the pointer back and forth over a pet, steadily, for about a second.</p>
+    <p class="hint">Hover a pet to see its name. Click it for a hop, and to pick it for dress-up and pampering.</p>
+  </section>
+
+  <section class="controls" aria-label="Controls">
+    <div class="actions">
+      <button id="star" class="btn primary" type="button">★ Throw a star</button>
+      <button id="rollcall" class="btn" type="button">Roll call</button>
+    </div>
+    <div class="field">
+      <span class="label" id="place-label">World</span>
+      <div class="seg" data-group="place" role="group" aria-labelledby="place-label">
+        <button type="button" value="gingerbread-village" aria-pressed="true">Village</button>
+        <button type="button" value="sugar-castle" aria-pressed="false">Sugar castle</button>
+        <button type="button" value="cotton-candy-sky" aria-pressed="false">Cloud sky</button>
+        <button type="button" value="starlight-dream" aria-pressed="false">Starlight</button>
+        <button type="button" value="strawberry-meadow" aria-pressed="false">Meadow</button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="label" id="time-label">Time of day</span>
+      <div class="seg" data-group="time" role="group" aria-labelledby="time-label">
+        <button type="button" value="day" aria-pressed="true">Day</button>
+        <button type="button" value="night" aria-pressed="false">Night</button>
+        <button type="button" value="auto" aria-pressed="false">Follow theme</button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="label" id="size-label">Pet size</span>
+      <div class="seg" data-group="size" role="group" aria-labelledby="size-label">
+        <button type="button" value="auto" aria-pressed="true">Fit</button>
+        <button type="button" value="small" aria-pressed="false">Small</button>
+        <button type="button" value="medium" aria-pressed="false">Medium</button>
+        <button type="button" value="large" aria-pressed="false">Large</button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="label" id="fx-label">Particles</span>
+      <div class="seg" data-group="particles" role="group" aria-labelledby="fx-label">
+        <button type="button" value="full" aria-pressed="true">Full</button>
+        <button type="button" value="reduced" aria-pressed="false">Reduced</button>
+        <button type="button" value="off" aria-pressed="false">Off</button>
+      </div>
+    </div>
+    <div class="field">
+      <span class="label">Work reactions</span>
+      <div class="actions">
+        <button id="saved" class="btn" type="button">Save a file</button>
+        <button id="cleared" class="btn" type="button">Errors back to 0</button>
+      </div>
+    </div>
+  </section>
+  <p class="readout" id="scale-readout"></p>
+
+  <div class="lower">
+    <section class="panel" aria-labelledby="roster-title">
+      <h2 id="roster-title">Your pets <small id="count"></small></h2>
+      <ul id="roster"></ul>
+      <p id="empty" hidden>No pets yet. Add one to bring the world back to life.</p>
+    </section>
+    <div class="side">
+      <section class="panel" aria-labelledby="care-title">
+        <h2 id="care-title">Dress up and pamper <small id="wardrobe-who"></small></h2>
+        <div id="wardrobe" class="chips" aria-label="Accessories"></div>
+        <div class="actions">
+          <button id="brush" class="btn" type="button" aria-pressed="false">Brush</button>
+          <button id="treat" class="btn" type="button">Give a treat</button>
+          <button id="bath" class="btn" type="button">Bubble bath</button>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="add-title">
+        <h2 id="add-title">Add a pet</h2>
+        <form id="add-form">
+          <div class="field">
+            <label class="label" for="pet-variant">Pet</label>
+            <select id="pet-variant">
+              <optgroup label="Pastel ponies">
+                <option value="pony/trotter">Pony · trotter</option>
+                <option value="pony/winged">Pony · winged</option>
+                <option value="pony/horned">Pony · horned</option>
+              </optgroup>
+              <optgroup label="Kawaii friends">
+                <option value="kawaii/marsh">Marsh kitten (with a pink bow)</option>
+                <option value="kawaii/bun">Chibi bunny</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="field">
+            <label class="label" for="pet-palette">Colours</label>
+            <select id="pet-palette"></select>
+          </div>
+          <div class="field">
+            <label class="label" for="pet-name">Name</label>
+            <div class="name-row">
+              <input id="pet-name" maxlength="24" autocomplete="off" />
+              <button id="reroll" class="btn" type="button" aria-label="Suggest another name">↻</button>
+            </div>
+          </div>
+          <button id="add" class="btn primary" type="submit">Add</button>
+        </form>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <p>
+      Time of day works like the extension's setting: Day and Night stay put, Follow theme switches with your colour theme. Reduced-motion
+      settings stop the snow and the clouds and slow the pets down.
+    </p>
+  </footer>
+  <div id="live" class="visually-hidden" aria-live="polite"></div>
+</div>
+<script>
+  /*BUNDLE*/
+</script>
