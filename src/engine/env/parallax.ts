@@ -25,6 +25,8 @@ export interface DriftLayer {
 
 const FLAKE: Grid = ["h"];
 const FLAKE_BIG: Grid = [".h.", "hwh", ".h."];
+/** A six-armed crystal for the nearest layer. */
+const FLAKE_CRYSTAL: Grid = ["h...h", ".hwh.", ".www.", ".hwh.", "h...h"].map((r, i) => (i === 2 ? "hwwwh" : r));
 
 export const LAYERS: Record<string, readonly DriftLayer[]> = {
   "sugar-castle": [
@@ -42,8 +44,9 @@ export const LAYERS: Record<string, readonly DriftLayer[]> = {
   ],
   "starlight-dream": [{ z: 5, count: 3, grid: CLOUD_SMALL, band: [0.1, 0.5] }],
   "gingerbread-village": [
-    { z: 4, count: 40, grid: FLAKE, band: [0, 1], fall: true },
-    { z: 2, count: 14, grid: FLAKE_BIG, band: [0, 1], fall: true },
+    { z: 6, count: 70, grid: FLAKE, band: [0, 1], fall: true },
+    { z: 3, count: 30, grid: FLAKE_BIG, band: [0, 1], fall: true },
+    { z: 1.5, count: 10, grid: FLAKE_CRYSTAL, band: [0, 1], fall: true },
   ],
 };
 
